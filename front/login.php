@@ -1,25 +1,122 @@
-<?php
-
-session_start();
-
-if(!isset($_SESSION['user_id'])){
-
-header('Location: login.php');
-exit();
-
-}
-
-?>
-
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Connexion - Real Portage </title>
+    <title>Connexion — Real Portage</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    
+
+<body class="bg-stone-100 text-stone-900 antialiased font-['Inter'] selection:bg-amber-400 selection:text-emerald-950">
+
+    <div class="min-h-screen lg:grid lg:grid-cols-2">
+
+        <!-- ============ HERO GAUCHE ============ -->
+        <div class="relative hidden lg:flex flex-col justify-between bg-blue-950 text-stone-100 p-12 overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(16,185,129,0.25),transparent_60%)] pointer-events-none"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
+
+            <a href="home.php" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
+                <img src="asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
+                Real Portage
+            </a>
+
+            <div class="relative z-10 max-w-[460px]">
+                <div class="flex items-center gap-2 font-['IBM_Plex_Mono'] text-xs tracking-[0.18em] uppercase text-amber-400 mb-5">
+                    <span class="w-[7px] h-[7px] rounded-full bg-amber-600 shadow-[0_0_0_4px_rgba(217,119,6,0.25)]"></span>
+                    Espace consultant
+                </div>
+                <h1 class="font-['Fraunces'] text-4xl font-semibold text-white leading-[1.1] mb-5">
+                    Bon retour<br> parmi nous.
+                </h1>
+                <p class="text-base leading-relaxed text-stone-100/75">
+                    Accédez à vos missions, vos bulletins de salaire et votre espace de gestion en toute simplicité.
+                </p>
+            </div>
+
+            <div class="relative z-10 bg-white/[0.06] border border-white/[0.14] rounded-2xl p-7 max-w-[460px] backdrop-blur-sm">
+                <p class="font-['Fraunces'] text-base font-light leading-relaxed mb-4">"Real Portage est ma société de portage depuis plus de dix ans. La relation de confiance avec leur équipe ne s'est jamais démentie."</p>
+                <div class="font-['IBM_Plex_Mono'] text-xs text-stone-100/60">Consultant en portage depuis plus de 10 ans</div>
+            </div>
+        </div>
+
+        <!-- ============ FORMULAIRE DROITE ============ -->
+        <div class="flex flex-col justify-center items-center px-6 py-16 bg-stone-100">
+            <div class="w-full max-w-[420px]">
+
+                <!-- logo visible uniquement sur mobile -->
+                <a href="index.html" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
+                    <svg class="w-6 h-6" viewBox="0 0 26 26" fill="none">
+                        <circle cx="7" cy="19" r="4" class="stroke-amber-600" stroke-width="1.6" />
+                        <circle cx="19" cy="7" r="4" class="stroke-emerald-900" stroke-width="1.6" />
+                        <path d="M10 16 C13 13 13 13 16 10" class="stroke-amber-600" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                    Real Portage
+                </a>
+
+                <div class="font-['IBM_Plex_Mono'] text-xs tracking-[0.18em] uppercase text-amber-600 mb-3">Connexion</div>
+                <h2 class="font-['Fraunces'] text-3xl font-semibold text-emerald-950 mb-2">Accédez à votre espace</h2>
+                <p class="text-stone-500 text-sm mb-9">Entrez vos identifiants pour continuer.</p>
+
+                <form id="loginForm" class="flex flex-col gap-5">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-emerald-950 mb-1.5">Adresse email</label>
+                        <input type="email" id="email" name="email" placeholder="vous@exemple.fr" required
+                            class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-emerald-950 mb-1.5">Mot de passe</label>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" placeholder="••••••••" required
+                                class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 pr-12 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
+                            <button type="button" id="togglePassword" aria-label="Afficher le mot de passe" class="absolute inset-y-0 right-0 px-4 flex items-center text-stone-400 hover:text-emerald-950 transition-colors duration-300">
+                                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end -mt-1">
+                        <a href="#" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
+                    </div>
+
+                    <div id="formMsg" class="text-sm text-amber-600 min-h-[18px]"></div>
+
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 font-semibold text-sm px-6 py-3.5 rounded-full bg-emerald-950 text-stone-100 hover:bg-emerald-900 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300">
+                        Se connecter
+                    </button>
+                </form>
+
+                <p class="text-center text-sm text-stone-500 mt-8">
+                    Pas encore de compte ?
+                    <a href="register.php" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+        togglePassword.addEventListener('click', () => {
+            const isHidden = password.type === 'password';
+            password.type = isHidden ? 'text' : 'password';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('formMsg').textContent = "Connexion en cours... (démo, sans backend connecté)";
+        });
+    </script>
 </body>
+
 </html>
