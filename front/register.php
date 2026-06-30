@@ -22,8 +22,8 @@
             <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(16,185,129,0.25),transparent_60%)] pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
 
-            <a href="index.html" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
-                <img src="asset/images/Logo Real-Portage.png" alt="Logo Real Portage" class="w-16 h-16">
+            <a href="index.php?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
+                <img src="../front/asset/images/Logo Real-Portage.png" alt="Logo Real Portage" class="w-16 h-16">
                 Real Portage
             </a>
 
@@ -61,8 +61,8 @@
             <div class="w-full max-w-[460px]">
 
                 <!-- logo visible uniquement sur mobile -->
-                <a href="home.php" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
-                    <img src="asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-10 h-10">
+                <a href="index.php?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
+                    <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-10 h-10">
                     Real Portage
                 </a>
 
@@ -147,7 +147,7 @@
 
                 <p class="text-center text-sm text-stone-500 mt-8">
                     Déjà un compte ?
-                    <a href="login.php" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
+                    <a href="index.php?page=login" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
                 </p>
             </div>
         </div>
