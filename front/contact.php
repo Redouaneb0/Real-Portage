@@ -1,55 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact — Real Portage</title>
-
-<!-- Google Fonts : juste des fichiers de police hébergés par Google, pas une API à authentifier -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-
-<!-- Tailwind via CDN, sans config : uniquement des classes utilitaires standards -->
-<script src="https://cdn.tailwindcss.com"></script>
-</head>
-
-<body class="bg-stone-100 text-stone-900 antialiased overflow-x-hidden selection:bg-amber-400 selection:text-emerald-950 font-['Inter']">
-
-<!-- ============ HEADER ============ -->
-<header id="header" class="fixed top-0 inset-x-0 z-50 py-5 transition-all duration-500 bg-stone-100/90 backdrop-blur-md shadow-sm">
-  <div class="max-w-[1180px] mx-auto px-6 md:px-8 flex items-center justify-between">
-    <a href="index.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-lg text-stone-500 tr">
-      <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Conseil" class="w-16 h-16 transition-colors duration-300 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-0 after:bg-amber-600 after:transition-all after:duration-300 hover:after:w-full">
-      Real Portage
-    </a>
-
-    <div class="hidden md:flex items-center gap-8">
-      <a href="index.php?page=home#definition" class="relative py-1 text-sm font-medium text-stone-500 hover:text-emerald-950 transition-colors duration-300 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-0 after:bg-amber-600 after:transition-all after:duration-300 hover:after:w-full">Le portage</a>
-      <a href="index.php?page=home#avantages" class="relative py-1 text-sm font-medium text-stone-500 hover:text-emerald-950 transition-colors duration-300 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-0 after:bg-amber-600 after:transition-all after:duration-300 hover:after:w-full">Avantages</a>
-      <a href="index.php?page=home#etapes" class="relative py-1 text-sm font-medium text-stone-500 hover:text-emerald-950 transition-colors duration-300 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-0 after:bg-amber-600 after:transition-all after:duration-300 hover:after:w-full">Démarche</a>
-      <a href="index.php?page=home#temoignages" class="relative py-1 text-sm font-medium text-stone-500 hover:text-emerald-950 transition-colors duration-300 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-0 after:bg-amber-600 after:transition-all after:duration-300 hover:after:w-full">Témoignages</a>
-      <a href="index.php?page=contact" class="relative py-1 text-sm font-medium text-emerald-950 after:absolute after:left-0 after:-bottom-0.5 after:h-[1.5px] after:w-full after:bg-amber-600">Contact</a>
-    </div>
-
-    <a href="index.php?page=login" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2"> Inscription / Connexion </a>
-
-    <button id="hamburger" aria-label="Ouvrir le menu" class="md:hidden flex flex-col gap-1.5">
-      <span class="w-6 h-0.5 bg-emerald-950 rounded-full"></span>
-      <span class="w-6 h-0.5 bg-emerald-950 rounded-full"></span>
-      <span class="w-6 h-0.5 bg-emerald-950 rounded-full"></span>
-    </button>
-  </div>
-</header>
-
-<!-- ============ MENU MOBILE ============ -->
-<div id="mobileMenu" class="hidden fixed inset-0 bg-blue-950 z-40 flex-col justify-center items-start gap-8 px-10">
-  <a href="index.php?page=home#definition" class="mlink font-['Fraunces'] text-3xl text-white">Le portage</a>
-  <a href="index.php?page=home#avantages" class="mlink font-['Fraunces'] text-3xl text-white">Avantages</a>
-  <a href="index.php?page=home#etapes" class="mlink font-['Fraunces'] text-3xl text-white">Démarche</a>
-  <a href="index.php?page=home#temoignages" class="mlink font-['Fraunces'] text-3xl text-white">Témoignages</a>
-  <a href="index.php?page=contact" class="mlink font-['Fraunces'] text-3xl text-amber-400">Contact</a>
-</div>
+<?php
+$pageTitle   = 'Contact — Real Portage';
+$currentPage = 'contact';
+require __DIR__ . '/includes/header.php';
+?>
 
 <!-- ============ CONTACT (page dédiée) ============ -->
 <section class="relative pt-40 md:pt-48 pb-24 md:pb-32 bg-blue-950 text-stone-100 overflow-hidden" id="contact">
@@ -93,29 +46,6 @@
     </form>
   </div>
 </section>
-
-<!-- ============ FOOTER ============ -->
-<footer class="bg-stone-200 py-12 pb-9">
-  <div class="max-w-[1180px] mx-auto px-6 md:px-8">
-    <div class="flex justify-between items-center flex-wrap gap-5">
-      <a href="index.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-base text-emerald-950">
-        <svg class="w-6 h-6" viewBox="0 0 26 26" fill="none"><circle cx="7" cy="19" r="4" class="stroke-amber-600" stroke-width="1.6"/><circle cx="19" cy="7" r="4" class="stroke-emerald-900" stroke-width="1.6"/><path d="M10 16 C13 13 13 13 16 10" class="stroke-amber-600" stroke-width="1.6" stroke-linecap="round"/></svg>
-        Real Portage
-      </a>
-      <div class="flex gap-7 flex-wrap">
-        <a href="index.php?page=home#definition" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Le portage</a>
-        <a href="index.php?page=home#avantages" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Avantages</a>
-        <a href="index.php?page=home#etapes" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Démarche</a>
-        <a href="index.php?page=home#temoignages" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Témoignages</a>
-        <a href="index.php?page=contact" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Contact</a>
-      </div>
-    </div>
-    <div class="mt-8 pt-6 border-t border-black/10 text-xs text-stone-500 flex justify-between flex-wrap gap-2.5">
-      <span>© 2026 Real Portage — Société de portage salarial en Picardie.</span>
-      <span>Mentions légales · Confidentialité</span>
-    </div>
-  </div>
-</footer>
 
 <script>
   // état du header au scroll
@@ -162,5 +92,5 @@
     this.reset();
   });
 </script>
-</body>
-</html>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>
