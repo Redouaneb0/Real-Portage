@@ -86,7 +86,7 @@
                     </div>
 
                     <div class="flex justify-end -mt-1">
-                        <a href="#" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
+                        <a href="index.php?page=password" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
                     </div>
 
                     <div id="formMsg" class="text-sm text-amber-600 min-h-[18px]"></div>
