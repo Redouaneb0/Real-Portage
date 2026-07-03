@@ -17,7 +17,7 @@
 
     <!-- ============ HERO GAUCHE ============ -->
     <div class="hero">
-      <a href="home.php?page=home" class="hero-logo">
+      <a href="index.php?page=home" class="hero-logo">
         <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage">
         Real Portage
       </a>
