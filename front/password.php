@@ -55,7 +55,7 @@
 
         <div class="form-eyebrow">Mot de passe oublié</div>
         <h2 class="form-title">Réinitialiser votre mot de passe</h2>
-        <p class="form-subtitle">Indiquez l'adresse email associée à votre compte. Vous recevrez un lien valable 30 minutes.</p>
+        <p class="form-subtitle">Indiquez l'adresse email associée à votre compte. Vous recevrez un lien valable 5 minutes.</p>
 
         <!-- Formulaire -->
         <form id="passwordForm">
