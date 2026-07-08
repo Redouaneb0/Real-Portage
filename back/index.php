@@ -5,7 +5,7 @@
 // La logique d'aiguillage, elle, vit ici, dans back/.
 
 // Liste blanche des pages autorisées (sécurité : on évite tout accès libre au système de fichiers)
-$pagesAutorisees = ['home', 'contact', 'login', 'register', 'logout', 'password'];
+$pagesAutorisees = ['home', 'contact', 'login', 'register', 'logout', 'password', 'reset-password'];
 
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';
 
