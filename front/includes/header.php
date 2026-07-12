@@ -37,7 +37,7 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
 ?>
 <header id="header" class="fixed top-0 inset-x-0 z-50 py-5 transition-all duration-500 <?= $headerBg ?>">
   <div class="max-w-[1180px] mx-auto px-6 md:px-8 flex items-center justify-between">
-    <a href="index.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-lg <?= $logoColor ?>">
+    <a href="home.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-lg <?= $logoColor ?>">
       <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
       Real Portage
     </a>
@@ -50,7 +50,7 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
       <a href="index.php?page=contact"      class="<?= navClass('contact',      $currentPage) ?>">Contact</a>
     </div>
 
-    <a href="index.php?page=login" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
+    <a href="register.php?page=login" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
       Inscription / Connexion
     </a>
 

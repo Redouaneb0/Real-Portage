@@ -22,7 +22,7 @@
             <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(16,185,129,0.25),transparent_60%)] pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
 
-            <a href="index.php?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
+            <a href="home.php?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
                 <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
                 Real Portage
             </a>
@@ -86,7 +86,7 @@
                     </div>
 
                     <div class="flex justify-end -mt-1">
-                        <a href="index.php?page=password" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
+                        <a href="reset-password.php?page=password" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
                     </div>
 
                     <div id="formMsg" class="text-sm text-amber-600 min-h-[18px]"></div>
@@ -98,7 +98,7 @@
 
                 <p class="text-center text-sm text-stone-500 mt-8">
                     Pas encore de compte ?
-                    <a href="index.php?page=register" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Créer un compte</a>
+                    <a href="register.php?page=register" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Créer un compte</a>
                 </p>
             </div>
         </div>

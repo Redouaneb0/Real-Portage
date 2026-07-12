@@ -17,7 +17,7 @@
 
     <!-- ============ HERO GAUCHE ============ -->
     <div class="hero">
-      <a href="?page=home" class="hero-logo">
+      <a href="home.php?page=home" class="hero-logo">
         <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage">
         Real Portage
       </a>
@@ -44,7 +44,7 @@
       <div class="form-inner">
 
         <!-- logo mobile uniquement -->
-        <a href="?page=home" class="logo-mobile">
+        <a href="home.php?page=home" class="logo-mobile">
           <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
             <circle cx="7" cy="19" r="4" stroke="#d97706" stroke-width="1.6"/>
             <circle cx="19" cy="7" r="4" stroke="#052e16" stroke-width="1.6"/>
@@ -116,7 +116,7 @@
         </div>
 
         <p class="back-link">
-          <a href="?page=login">← Retour à la connexion</a>
+          <a href="login.php?page=login">← Retour à la connexion</a>
         </p>
       </div>
     </div>
