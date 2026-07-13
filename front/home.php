@@ -62,17 +62,17 @@ require __DIR__ . '/includes/header.php';
         <g class="transition-transform duration-300 hover:scale-[1.04]">
           <circle cx="210" cy="50" r="46" class="fill-white stroke-emerald-900" stroke-width="1.4"/>
           <text x="210" y="46" text-anchor="middle" class="fill-emerald-950 text-[15px] font-semibold">Vous</text>
-          <text x="210" y="64" text-anchor="middle" class="fill-stone-500 font-['IBM_Plex_Mono'] text-[10px] uppercase tracking-[0.1em]">consultant</text>
+          <text x="210" y="64" text-anchor="middle" class="fill-stone-500 font-['IBM_Plex_Mono'] text-[8px] uppercase tracking-[0.1em]">consultant</text>
         </g>
         <g class="transition-transform duration-300 hover:scale-[1.04]">
-          <circle cx="60" cy="290" r="52" class="fill-emerald-900"/>
-          <text x="60" y="286" text-anchor="middle" class="fill-white text-[15px] font-semibold">Real Portage</text>
-          <text x="60" y="304" text-anchor="middle" class="fill-emerald-100 font-['IBM_Plex_Mono'] text-[10px] uppercase tracking-[0.1em]">société de portage</text>
+          <circle cx="60" cy="290" r="46" class="fill-emerald-900"/>
+          <text x="60" y="286" text-anchor="middle" class="fill-white text-[12px] font-semibold">Real Portage</text>
+          <text x="60" y="304" text-anchor="middle" class="fill-emerald-100 font-['IBM_Plex_Mono'] text-[7px] uppercase tracking-[0.1em]">Société de Portage</text>
         </g>
-        <g class="transition-transform duration-300 hover:scale-[1.04]">
+        <g class="transition-transform duration-300 hover:scale-[1.02]">
           <circle cx="360" cy="290" r="46" class="fill-white stroke-amber-600" stroke-width="1.4"/>
           <text x="360" y="286" text-anchor="middle" class="fill-emerald-950 text-[15px] font-semibold">Client</text>
-          <text x="360" y="304" text-anchor="middle" class="fill-stone-500 font-['IBM_Plex_Mono'] text-[10px] uppercase tracking-[0.1em]">entreprise</text>
+          <text x="360" y="304" text-anchor="middle" class="fill-stone-500 font-['IBM_Plex_Mono'] md:text-[8px] text-[16px] uppercase tracking-[0.1em]">entreprise</text>
         </g>
       </svg>
     </div>

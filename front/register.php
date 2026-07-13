@@ -147,7 +147,7 @@
 
                 <p class="text-center text-sm text-stone-500 mt-8">
                     Déjà un compte ?
-                    <a href="login.php?page=login" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
+                    <a href="index.php?page=login" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
                 </p>
             </div>
         </div>
