@@ -1,3 +1,34 @@
+<?php
+require __DIR__ . '/../back/config/database.php';
+require __DIR__ . '/../back/config/auth.php';
+
+if (estConnecte()) {
+    redirigerVers('home');
+}
+
+$erreur = '';
+$emailValeur = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $emailValeur = trim($_POST['email'] ?? '');
+    $password    = $_POST['password'] ?? '';
+
+    $stmt = $pdo->prepare('SELECT id, email, password, role, is_active FROM users WHERE email = ?');
+    $stmt->execute([$emailValeur]);
+    $user = $stmt->fetch();
+
+    if (!$user || !password_verify($password, $user['password'])) {
+        $erreur = "Adresse email ou mot de passe incorrect.";
+    } elseif (!$user['is_active']) {
+        $erreur = "Ce compte est désactivé. Contactez-nous pour plus d'informations.";
+    } else {
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['email']   = $user['email'];
+        $_SESSION['role']    = $user['role'];
+        redirigerVers('home');
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 
@@ -22,7 +53,7 @@
             <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(16,185,129,0.25),transparent_60%)] pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
 
-            <a href="home.php?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
+            <a href="?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
                 <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
                 Real Portage
             </a>
@@ -51,7 +82,7 @@
             <div class="w-full max-w-[420px]">
 
                 <!-- logo visible uniquement sur mobile -->
-                <a href="index.php?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
+                <a href="?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
                     <svg class="w-6 h-6" viewBox="0 0 26 26" fill="none">
                         <circle cx="7" cy="19" r="4" class="stroke-amber-600" stroke-width="1.6" />
                         <circle cx="19" cy="7" r="4" class="stroke-emerald-900" stroke-width="1.6" />
@@ -64,10 +95,17 @@
                 <h2 class="font-['Fraunces'] text-3xl font-semibold text-emerald-950 mb-2">Accédez à votre espace</h2>
                 <p class="text-stone-500 text-sm mb-9">Entrez vos identifiants pour continuer.</p>
 
-                <form id="loginForm" class="flex flex-col gap-5">
+                <form id="loginForm" method="post" action="?page=login" class="flex flex-col gap-5">
+                    <?php if ($erreur): ?>
+                        <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600">
+                            <?= htmlspecialchars($erreur) ?>
+                        </div>
+                    <?php endif; ?>
+
                     <div>
                         <label for="email" class="block text-sm font-medium text-emerald-950 mb-1.5">Adresse email</label>
                         <input type="email" id="email" name="email" placeholder="vous@exemple.fr" required
+                            value="<?= htmlspecialchars($emailValeur) ?>"
                             class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                     </div>
 
@@ -86,10 +124,8 @@
                     </div>
 
                     <div class="flex justify-end -mt-1">
-                        <a href="reset-password.php?page=password" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
+                        <a href="?page=password" class="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300">Mot de passe oublié ?</a>
                     </div>
-
-                    <div id="formMsg" class="text-sm text-amber-600 min-h-[18px]"></div>
 
                     <button type="submit" class="inline-flex items-center justify-center gap-2 font-semibold text-sm px-6 py-3.5 rounded-full bg-emerald-950 text-stone-100 hover:bg-emerald-900 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300">
                         Se connecter
@@ -98,7 +134,7 @@
 
                 <p class="text-center text-sm text-stone-500 mt-8">
                     Pas encore de compte ?
-                    <a href="register.php?page=register" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Créer un compte</a>
+                    <a href="?page=register" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Créer un compte</a>
                 </p>
             </div>
         </div>
@@ -110,11 +146,6 @@
         togglePassword.addEventListener('click', () => {
             const isHidden = password.type === 'password';
             password.type = isHidden ? 'text' : 'password';
-        });
-
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            document.getElementById('formMsg').textContent = "Connexion en cours... (démo, sans backend connecté)";
         });
     </script>
 </body>

@@ -1,3 +1,52 @@
+<?php
+require __DIR__ . '/../back/config/database.php';
+require __DIR__ . '/../back/config/auth.php';
+
+if (estConnecte()) {
+    redirigerVers('home');
+}
+
+$emailEnvoye = false;
+$lienDebug   = null; // Affiché uniquement en local, tant qu'aucun envoi d'email réel n'est configuré.
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        // On ne révèle jamais si l'email existe ou non : le message de succès est le même dans tous les cas.
+        if ($user) {
+            $token     = bin2hex(random_bytes(32));
+            $expiresAt = date('Y-m-d H:i:s', strtotime('+30 minutes'));
+
+            $stmt = $pdo->prepare(
+                'INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)'
+            );
+            $stmt->execute([$user['id'], $token, $expiresAt]);
+
+            $lienReset = sprintf(
+                '%s://%s%s?page=reset-password&token=%s',
+                (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http',
+                $_SERVER['HTTP_HOST'],
+                strtok($_SERVER['REQUEST_URI'], '?'),
+                $token
+            );
+
+            // TODO : remplacer par un vrai envoi d'email (SMTP / PHPMailer) avant mise en production.
+            // En local sans serveur mail configuré, le lien est affiché directement sur la page pour pouvoir tester le flux.
+            @mail($email, 'Réinitialisation de votre mot de passe — Real Portage',
+                "Bonjour,\n\nCliquez sur ce lien pour réinitialiser votre mot de passe (valable 30 minutes) :\n{$lienReset}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet email.");
+
+            $lienDebug = $lienReset;
+        }
+    }
+
+    $emailEnvoye = true;
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -17,7 +66,7 @@
 
     <!-- ============ HERO GAUCHE ============ -->
     <div class="hero">
-      <a href="index.php?page=home" class="hero-logo">
+      <a href="?page=home" class="hero-logo">
         <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage">
         Real Portage
       </a>
@@ -44,7 +93,7 @@
       <div class="form-inner">
 
         <!-- logo mobile uniquement -->
-        <a href="index.php?page=home" class="logo-mobile">
+        <a href="?page=home" class="logo-mobile">
           <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
             <circle cx="7" cy="19" r="4" stroke="#d97706" stroke-width="1.6"/>
             <circle cx="19" cy="7" r="4" stroke="#052e16" stroke-width="1.6"/>
@@ -55,10 +104,10 @@
 
         <div class="form-eyebrow">Mot de passe oublié</div>
         <h2 class="form-title">Réinitialiser votre mot de passe</h2>
-        <p class="form-subtitle">Indiquez l'adresse email associée à votre compte. Vous recevrez un lien valable 5 minutes.</p>
+        <p class="form-subtitle">Indiquez l'adresse email associée à votre compte. Vous recevrez un lien valable 30 minutes.</p>
 
         <!-- Formulaire -->
-        <form id="passwordForm">
+        <form id="passwordForm" method="post" action="?page=password" style="<?= $emailEnvoye ? 'display:none' : '' ?>">
           <div class="field">
             <label for="email">Adresse email</label>
             <input type="email" id="email" name="email" placeholder="vous@exemple.fr" required autocomplete="email">
@@ -75,36 +124,28 @@
         </form>
 
         <!-- Confirmation (affichée après envoi) -->
-        <div class="confirm-box" id="confirmBox">
+        <div class="confirm-box<?= $emailEnvoye ? ' visible' : '' ?>" id="confirmBox">
           <svg class="confirm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
             <polyline points="22 4 12 14.01 9 11.01"/>
           </svg>
           <h3>Email envoyé !</h3>
           <p>Si un compte est associé à cette adresse, vous recevrez un email dans quelques instants. Pensez à vérifier vos spams.</p>
+          <?php if ($lienDebug): ?>
+            <p style="font-size:.75rem;color:#a8a29e;border-top:1px solid rgba(217,119,6,.25);padding-top:.75rem;">
+              Mode local (pas d'email réel envoyé) — lien de test :<br>
+              <a href="<?= htmlspecialchars($lienDebug) ?>" style="color:#d97706;word-break:break-all;"><?= htmlspecialchars($lienDebug) ?></a>
+            </p>
+          <?php endif; ?>
         </div>
 
         <p class="back-link">
           Vous vous souvenez de votre mot de passe ?
-          <a href="index.php?page=login">Se connecter</a>
+          <a href="?page=login">Se connecter</a>
         </p>
       </div>
     </div>
 
   </div>
-
-  <script>
-    const form       = document.getElementById('passwordForm');
-    const formMsg    = document.getElementById('formMsg');
-    const confirmBox = document.getElementById('confirmBox');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      // Cacher le formulaire, afficher la confirmation
-      form.style.display = 'none';
-      confirmBox.classList.add('visible');
-      formMsg.textContent = '';
-    });
-  </script>
 </body>
 </html>

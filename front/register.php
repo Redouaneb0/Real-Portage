@@ -1,3 +1,88 @@
+<?php
+require __DIR__ . '/../back/config/database.php';
+require __DIR__ . '/../back/config/auth.php';
+
+// Déjà connecté ? Direction la home.
+if (estConnecte()) {
+    redirigerVers('home');
+}
+
+$erreurs = [];
+$valeurs = ['prenom' => '', 'nom' => '', 'naissance' => '', 'telephone' => '', 'email' => ''];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $valeurs['prenom']    = trim($_POST['prenom'] ?? '');
+    $valeurs['nom']       = trim($_POST['nom'] ?? '');
+    $valeurs['naissance'] = trim($_POST['naissance'] ?? '');
+    $valeurs['telephone'] = trim($_POST['telephone'] ?? '');
+    $valeurs['email']     = trim($_POST['email'] ?? '');
+    $password             = $_POST['password'] ?? '';
+    $password2            = $_POST['password2'] ?? '';
+    $terms                = isset($_POST['terms']);
+
+    if ($valeurs['prenom'] === '' || $valeurs['nom'] === '') {
+        $erreurs[] = "Merci de renseigner votre prénom et votre nom.";
+    }
+    if (!filter_var($valeurs['email'], FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = "Adresse email invalide.";
+    }
+    if (strlen($password) < 8) {
+        $erreurs[] = "Le mot de passe doit contenir au moins 8 caractères.";
+    }
+    if ($password !== $password2) {
+        $erreurs[] = "Les mots de passe ne correspondent pas.";
+    }
+    if (!$terms) {
+        $erreurs[] = "Vous devez accepter les conditions générales.";
+    }
+
+    if (empty($erreurs)) {
+        // Email déjà utilisé ?
+        $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
+        $stmt->execute([$valeurs['email']]);
+        if ($stmt->fetch()) {
+            $erreurs[] = "Un compte existe déjà avec cette adresse email.";
+        }
+    }
+
+    if (empty($erreurs)) {
+        try {
+            $pdo->beginTransaction();
+
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $pdo->prepare(
+                'INSERT INTO users (email, password, role) VALUES (?, ?, ?)'
+            );
+            $stmt->execute([$valeurs['email'], $hash, 'formateur']);
+            $userId = $pdo->lastInsertId();
+
+            $stmt = $pdo->prepare(
+                'INSERT INTO profils (user_id, nom, prenom, date_naissance, telephone)
+                 VALUES (?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                $userId,
+                $valeurs['nom'],
+                $valeurs['prenom'],
+                $valeurs['naissance'] !== '' ? $valeurs['naissance'] : null,
+                $valeurs['telephone'],
+            ]);
+
+            $pdo->commit();
+
+            // Connexion automatique après inscription
+            $_SESSION['user_id'] = $userId;
+            $_SESSION['email']   = $valeurs['email'];
+            $_SESSION['role']    = 'formateur';
+
+            redirigerVers('home');
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $erreurs[] = "Une erreur est survenue, merci de réessayer.";
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 
@@ -22,7 +107,7 @@
             <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_0%,rgba(16,185,129,0.25),transparent_60%)] pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
 
-            <a href="home.php?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
+            <a href="?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
                 <img src="../front/asset/images/Logo Real-Portage.png" alt="Logo Real Portage" class="w-16 h-16">
                 Real Portage
             </a>
@@ -61,7 +146,7 @@
             <div class="w-full max-w-[460px]">
 
                 <!-- logo visible uniquement sur mobile -->
-                <a href="index.php?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
+                <a href="?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
                     <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-10 h-10">
                     Real Portage
                 </a>
@@ -70,16 +155,28 @@
                 <h2 class="font-['Fraunces'] text-3xl font-semibold text-emerald-950 mb-2">Créez votre compte</h2>
                 <p class="text-stone-500 text-sm mb-8">Quelques informations pour démarrer votre dossier.</p>
 
-                <form id="registerForm" class="flex flex-col gap-5">
+                <form id="registerForm" method="post" action="?page=register" class="flex flex-col gap-5">
+                    <?php if (!empty($erreurs)): ?>
+                        <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600">
+                            <ul class="list-disc list-inside space-y-0.5">
+                                <?php foreach ($erreurs as $erreur): ?>
+                                    <li><?= htmlspecialchars($erreur) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    <?php endif; ?>
+
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label for="prenom" class="block text-sm font-medium text-emerald-950 mb-1.5">Prénom</label>
                             <input type="text" id="prenom" name="prenom" placeholder="Camille" required
+                                value="<?= htmlspecialchars($valeurs['prenom']) ?>"
                                 class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                         </div>
                         <div>
                             <label for="nom" class="block text-sm font-medium text-emerald-950 mb-1.5">Nom</label>
                             <input type="text" id="nom" name="nom" placeholder="Dupont" required
+                                value="<?= htmlspecialchars($valeurs['nom']) ?>"
                                 class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                         </div>
                     </div>
@@ -88,11 +185,13 @@
                         <div>
                             <label for="naissance" class="block text-sm font-medium text-emerald-950 mb-1.5">Date de naissance</label>
                             <input type="date" id="naissance" name="naissance" required
+                                value="<?= htmlspecialchars($valeurs['naissance']) ?>"
                                 class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                         </div>
                         <div>
                             <label for="telephone" class="block text-sm font-medium text-emerald-950 mb-1.5">Téléphone</label>
                             <input type="tel" id="telephone" name="telephone" placeholder="06 12 34 56 78" required
+                                value="<?= htmlspecialchars($valeurs['telephone']) ?>"
                                 class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                         </div>
                     </div>
@@ -100,6 +199,7 @@
                     <div>
                         <label for="email" class="block text-sm font-medium text-emerald-950 mb-1.5">Adresse email</label>
                         <input type="email" id="email" name="email" placeholder="vous@exemple.fr" required
+                            value="<?= htmlspecialchars($valeurs['email']) ?>"
                             class="w-full bg-white border border-black/10 rounded-xl px-4 py-3.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 outline-none transition-all duration-300">
                     </div>
 
@@ -134,11 +234,9 @@
                     <p class="text-xs text-stone-400 -mt-3">8 caractères minimum.</p>
 
                     <label class="flex items-start gap-3 cursor-pointer">
-                        <input type="checkbox" id="terms" required class="mt-0.5 w-4 h-4 rounded border-black/20 text-amber-600 focus:ring-amber-600/30">
+                        <input type="checkbox" id="terms" name="terms" required class="mt-0.5 w-4 h-4 rounded border-black/20 text-amber-600 focus:ring-amber-600/30">
                         <span class="text-sm text-stone-500 leading-relaxed">J'accepte les <a href="#" class="text-amber-600 hover:text-amber-700 font-medium">conditions générales</a> et la <a href="#" class="text-amber-600 hover:text-amber-700 font-medium">politique de confidentialité</a>.</span>
                     </label>
-
-                    <div id="formMsg" class="text-sm min-h-[18px]"></div>
 
                     <button type="submit" class="inline-flex items-center justify-center gap-2 font-semibold text-sm px-6 py-3.5 rounded-full bg-amber-600 text-white hover:bg-amber-500 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300">
                         Créer mon compte
@@ -147,7 +245,7 @@
 
                 <p class="text-center text-sm text-stone-500 mt-8">
                     Déjà un compte ?
-                    <a href="index.php?page=login" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
+                    <a href="?page=login" class="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300">Se connecter</a>
                 </p>
             </div>
         </div>
@@ -163,23 +261,6 @@
         }
         setupToggle('togglePassword', 'password');
         setupToggle('togglePassword2', 'password2');
-
-        const form = document.getElementById('registerForm');
-        const formMsg = document.getElementById('formMsg');
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const p1 = document.getElementById('password').value;
-            const p2 = document.getElementById('password2').value;
-            if (p1 !== p2) {
-                formMsg.textContent = "Les mots de passe ne correspondent pas.";
-                formMsg.classList.remove('text-amber-600');
-                formMsg.classList.add('text-red-600');
-                return;
-            }
-            formMsg.classList.remove('text-red-600');
-            formMsg.classList.add('text-amber-600');
-            formMsg.textContent = "Compte en cours de création... (démo, sans backend connecté)";
-        });
     </script>
 </body>
 
