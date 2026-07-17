@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../back/config/database.php';
+require __DIR__ . '/../back/config/databse.php';
 require __DIR__ . '/../back/config/auth.php';
 
 if (estConnecte()) {

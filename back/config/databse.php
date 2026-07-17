@@ -1,14 +1,26 @@
 <?php
-// config/database.php
+// ============================================
+// Connexion à la base de données (PDO)
+// Configuration WAMP : utilisateur root, sans mot de passe
+// ============================================
 
-$host = 'localhost';
-$dbname = 'bdd_real_conseil'; 
-$user = 'root';
-$pass = '';
+$dbHost = 'localhost';
+$dbName = 'bdd_real_conseil';
+$dbUser = 'root';
+$dbPass = '';
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = new PDO(
+        "mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4",
+        $dbUser,
+        $dbPass,
+        [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]
+    );
 } catch (PDOException $e) {
-    die("Erreur de connexion : " . $e->getMessage());
+    // En production, ne jamais afficher le message d'erreur brut à l'utilisateur.
+    die('Erreur de connexion à la base de données : ' . $e->getMessage());
 }
