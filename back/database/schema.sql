@@ -2,7 +2,7 @@
 -- SCHEMA.SQL - Structure de la base de données
 -- ============================================
 
-USE bdd_real_portage;
+USE real_conseil;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -24,6 +24,7 @@ CREATE TABLE profils (
     user_id INT NOT NULL,
     nom VARCHAR(100),
     prenom VARCHAR(100),
+    date_naissance DATE NULL,
     telephone VARCHAR(20),
     photo VARCHAR(255),
     bio TEXT,
@@ -60,6 +61,20 @@ CREATE TABLE creneaux (
         ON DELETE CASCADE,
     CONSTRAINT fk_creneaux_formateur
         FOREIGN KEY (formateur_id) REFERENCES users(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Table des tokens de réinitialisation de mot de passe ("mot de passe oublié")
+DROP TABLE IF EXISTS password_resets;
+CREATE TABLE password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used BOOLEAN DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_password_resets_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
