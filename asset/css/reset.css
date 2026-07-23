@@ -180,6 +180,13 @@ body {
   margin-bottom: 2.5rem;
 }
 
+.logo-mobile img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  display: block;
+}
+
 @media (min-width: 1024px) {
   .logo-mobile { display: none; }
 }

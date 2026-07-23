@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../back/config/databse.php';
+require __DIR__ . '/../back/config/database.php';
 require __DIR__ . '/../back/config/auth.php';
 
 // Déjà connecté ? Direction la home.
@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="absolute inset-0 bg-[radial-gradient(40%_40%_at_10%_100%,rgba(217,119,6,0.18),transparent_60%)] pointer-events-none"></div>
 
             <a href="?page=home" class="relative z-10 flex items-center gap-2 font-['Fraunces'] font-semibold text-xl text-white">
-                <img src="../front/asset/images/Logo Real-Portage.png" alt="Logo Real Portage" class="w-16 h-16">
+                <img src="asset/images/Logo Real-Portage.png" alt="Logo Real Portage" class="w-16 h-16">
                 Real Portage
             </a>
 
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- logo visible uniquement sur mobile -->
                 <a href="?page=home" class="lg:hidden flex items-center justify-center gap-2 font-['Fraunces'] font-semibold text-lg text-emerald-950 mb-10">
-                    <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-10 h-10">
+                    <img src="asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-10 h-10">
                     Real Portage
                 </a>
 

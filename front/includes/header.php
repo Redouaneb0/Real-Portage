@@ -40,7 +40,7 @@ $prefix = ($currentPage === 'home') ? '' : 'index.php?page=home';
   <header id="header" class="fixed top-0 inset-x-0 z-50 py-5 transition-all duration-500 <?= $headerBg ?>">
     <div class="max-w-[1180px] mx-auto px-6 md:px-8 flex items-center justify-between">
       <a href="index.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-lg <?= $logoColor ?>">
-        <img src="../front/asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
+        <img src="asset/images/Logo Real-Portage.png" alt="Accueil Real Portage" class="w-16 h-16">
         Real Portage
       </a>
 
