@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/../back/config/database.php';
 require __DIR__ . '/../back/config/auth.php';
+require __DIR__ . '/../back/config/email-templates.php';
+require __DIR__ . '/../back/config/mailer.php';
 
 if (estConnecte()) {
   redirigerVers('home');
@@ -35,20 +37,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token
       );
 
-      // TODO : remplacer par un vrai envoi d'email (SMTP / PHPMailer) avant mise en production.
-      // En local sans serveur mail configuré, le lien est affiché directement sur la page pour pouvoir tester le flux.
-      @mail(
-        $email,
-        'Réinitialisation de votre mot de passe — Real Portage',
-        "Bonjour,\n\nCliquez sur ce lien pour réinitialiser votre mot de passe (valable 30 minutes) :\n{$lienReset}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet email."
-      );
+      $corpsHtml = templateResetPassword($lienReset);
 
-      $lienDebug = $lienReset;
+      envoyerEmail($pdo, $email, '', 'Réinitialisation de votre mot de passe — Real Portage', $corpsHtml);
+
+      if ($_SERVER['SERVER_NAME'] === 'localhost' || str_ends_with($_SERVER['SERVER_NAME'], '.test')) {
+        $lienDebug = $lienReset;
+      }
     }
   }
 
   $emailEnvoye = true;
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">

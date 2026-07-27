@@ -2,7 +2,7 @@
 -- SCHEMA.SQL - Structure de la base de données
 -- ============================================
 
-USE real_conseil;
+USE bdd_real_conseil;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -79,3 +79,12 @@ CREATE TABLE password_resets (
 ) ENGINE=InnoDB;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+
+-- PHPMailer configuration table
+DROP TABLE IF EXISTS parametres_mail;
+CREATE TABLE IF NOT EXISTS parametres_mail (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cle VARCHAR(100) UNIQUE NOT NULL,
+    valeur VARCHAR(255)
+) ENGINE=InnoDB;
