@@ -61,7 +61,7 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
         Déconnexion
       </a>
     <?php else: ?>
-      <a href="?page=login" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
+      <a href="?page=register" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
         Inscription / Connexion
       </a>
     <?php endif; ?>
@@ -84,6 +84,6 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
   <?php if (estConnecte()): ?>
     <a href="?page=logout" class="mlink font-['Fraunces'] text-3xl text-amber-400">Déconnexion</a>
   <?php else: ?>
-    <a href="?page=login" class="mlink font-['Fraunces'] text-3xl text-amber-400">Connexion</a>
+    <a href="?page=register" class="mlink font-['Fraunces'] text-3xl text-amber-400">Connexion</a>
   <?php endif; ?>
 </div>
