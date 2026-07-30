@@ -25,3 +25,28 @@ function exigerConnexion(): void {
         redirigerVers('login');
     }
 }
+
+/**
+ * Vérifie que le compte en session existe toujours en base et est actif.
+ * Utile si le compte a été supprimé ou désactivé pendant que la session était ouverte
+ * (la session seule ne suffit pas à garantir que le compte est toujours valide).
+ * Si le compte n'est plus valide, la session est détruite.
+ */
+function verifierCompteEnBase(PDO $pdo): void {
+    if (!estConnecte()) {
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT id, is_active FROM users WHERE id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    $user = $stmt->fetch();
+
+    if (!$user || !$user['is_active']) {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+        session_destroy();
+    }
+}
