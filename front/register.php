@@ -4,7 +4,7 @@ require __DIR__ . '/../back/config/auth.php';
 
 // Déjà connecté ? Direction la home.
 if (estConnecte()) {
-    redirigerVers('home');
+    redirigerVers('admin/dashboard');
 }
 
 $erreurs = [];
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email']   = $valeurs['email'];
             $_SESSION['role']    = 'formateur';
 
-            redirigerVers('home');
+            redirigerVers('admin/dashboard');
         } catch (PDOException $e) {
             $pdo->rollBack();
             $erreurs[] = "Une erreur est survenue, merci de réessayer.";

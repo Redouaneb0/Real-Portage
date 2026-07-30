@@ -1,6 +1,10 @@
 <?php
 // front/admin/creneaux.php — CRUD complet en PHP classique (journées de cours)
 require_once __DIR__ . '/../../back/config/database.php';
+require_once __DIR__ . '/../../back/config/auth.php';
+
+// Cette page est réservée aux utilisateurs connectés.
+exigerConnexion();
 
 $base = 'index.php?page=admin/creneaux';
 

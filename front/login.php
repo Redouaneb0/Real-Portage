@@ -3,7 +3,7 @@ require __DIR__ . '/../back/config/database.php';
 require __DIR__ . '/../back/config/auth.php';
 
 if (estConnecte()) {
-    redirigerVers('home');
+    redirigerVers('admin/dashboard');
 }
 
 $erreur = '';
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['email']   = $user['email'];
         $_SESSION['role']    = $user['role'];
-        redirigerVers('home');
+        redirigerVers('admin/dashboard');
     }
 }
 ?>
