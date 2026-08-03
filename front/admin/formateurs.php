@@ -3,7 +3,9 @@
 require_once __DIR__ . '/../../back/config/database.php';
 require_once __DIR__ . '/../../back/config/auth.php';
 
-// Cette page est réservée aux utilisateurs connectés.
+// On vérifie d'abord que le compte existe toujours en base (déconnexion auto sinon),
+// puis on exige la connexion.
+verifierCompteEnBase($pdo);
 exigerConnexion();
 
 $base = 'index.php?page=admin/formateurs';

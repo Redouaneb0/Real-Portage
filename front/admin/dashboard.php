@@ -1,9 +1,28 @@
-<!DOCTYPE html>
 <?php
+require_once __DIR__ . '/../../back/config/database.php';
 require_once __DIR__ . '/../../back/config/auth.php';
 
-// Le dashboard est réservé aux utilisateurs connectés.
+// On vérifie d'abord que le compte existe toujours en base (déconnexion auto sinon),
+// puis on exige la connexion : ça couvre à la fois "jamais connecté" et "compte supprimé/désactivé".
+verifierCompteEnBase($pdo);
 exigerConnexion();
+
+// Récupération des infos du profil connecté pour l'affichage (avatar, nom, email).
+$stmt = $pdo->prepare(
+    'SELECT u.email, p.nom, p.prenom
+     FROM users u
+     LEFT JOIN profils p ON p.user_id = u.id
+     WHERE u.id = ?'
+);
+$stmt->execute([$_SESSION['user_id']]);
+$profilConnecte = $stmt->fetch();
+
+$nomAffiche = trim(($profilConnecte['prenom'] ?? '') . ' ' . ($profilConnecte['nom'] ?? ''));
+if ($nomAffiche === '') {
+    $nomAffiche = $profilConnecte['email'] ?? 'Utilisateur';
+}
+$emailAffiche  = $profilConnecte['email'] ?? '';
+$initiale      = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
@@ -61,10 +80,10 @@ exigerConnexion();
 
         <div class="px-6 py-5 border-t border-white/10 shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-['Fraunces'] text-sm font-semibold text-white">A</div>
+                <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-['Fraunces'] text-sm font-semibold text-white"><?= htmlspecialchars($initiale) ?></div>
                 <div class="text-sm">
-                    <div class="font-medium text-white leading-none">Admin</div>
-                    <div class="text-stone-100/50 text-xs mt-1">admin@realportage.fr</div>
+                    <div class="font-medium text-white leading-none"><?= htmlspecialchars($nomAffiche) ?></div>
+                    <div class="text-stone-100/50 text-xs mt-1"><?= htmlspecialchars($emailAffiche) ?></div>
                 </div>
             </div>
         </div>
