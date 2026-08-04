@@ -2,7 +2,7 @@
 -- SCHEMA.SQL - Structure de la base de données
 -- ============================================
 
-USE bdd_real_conseil;
+USE bdd_real_portage;
 
 SET FOREIGN_KEY_CHECKS = 0;
 

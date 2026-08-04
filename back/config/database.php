@@ -5,7 +5,7 @@
 // ============================================
 
 $dbHost = 'localhost';
-$dbName = 'bdd_real_conseil';
+$dbName = 'bdd_real_portage';
 $dbUser = 'root';
 $dbPass = '';
 

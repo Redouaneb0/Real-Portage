@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirigerVers('admin/dashboard');
         } catch (PDOException $e) {
             $pdo->rollBack();
-            $erreurs[] = "Une erreur est survenue, merci de réessayer.";
+            $erreurs[] = "Erreur SQL : " . $e->getMessage();
         }
     }
 }
