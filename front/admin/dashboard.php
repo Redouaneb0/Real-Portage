@@ -78,7 +78,7 @@ $initiale      = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
             </button>
         </nav>
 
-        <div class="px-6 py-5 border-t border-white/10 shrink-0">
+        <a href="index.php?page=admin/profil" class="px-6 py-5 border-t border-white/10 shrink-0 hover:bg-white/5 transition-colors duration-200">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-['Fraunces'] text-sm font-semibold text-white"><?= htmlspecialchars($initiale) ?></div>
                 <div class="text-sm">
@@ -86,7 +86,7 @@ $initiale      = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
                     <div class="text-stone-100/50 text-xs mt-1"><?= htmlspecialchars($emailAffiche) ?></div>
                 </div>
             </div>
-        </div>
+        </a>
     </aside>
 
     <!-- ============ CONTENU ============ -->

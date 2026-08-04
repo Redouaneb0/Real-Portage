@@ -1,0 +1,217 @@
+/* ============ RESET & BASE ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #f5f5f4; /* stone-100 */
+  color: #1c1917;            /* stone-900 */
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  body { padding: 2.5rem; }
+}
+
+/* ============ LAYOUT ============ */
+.profil-wrap {
+  max-width: 48rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profil-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.profil-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #052e16;
+}
+
+.back-link {
+  font-size: .875rem;
+  color: #d97706;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color .3s;
+}
+
+.back-link:hover { color: #b45309; }
+
+/* ============ EN-TÊTE PROFIL ============ */
+.profil-header {
+  background-color: #172554; /* blue-950 */
+  border-radius: 1rem;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profil-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background-color: #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.profil-header-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.profil-header-email {
+  font-size: .875rem;
+  color: rgba(245,245,244,.6);
+  margin-top: .125rem;
+}
+
+.profil-header-role {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .625rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #fbbf24; /* amber-400 */
+  margin-top: .375rem;
+}
+
+/* ============ CARTES ============ */
+.card {
+  background-color: #fff;
+  border: 1px solid rgba(0,0,0,.1);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #052e16;
+  margin-bottom: 1rem;
+}
+
+/* ============ MESSAGES ============ */
+.msg {
+  font-size: .875rem;
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  margin-bottom: 1rem;
+}
+
+.msg-success {
+  background-color: rgba(5,46,22,.05);
+  color: #065f46;
+}
+
+.msg-error {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.msg-error ul {
+  list-style: disc;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .125rem;
+}
+
+/* ============ FORMULAIRES ============ */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .col-span-2 { grid-column: span 2 / span 2; }
+  .col-span-3 { grid-column: span 3 / span 3; }
+}
+
+.field-label {
+  display: block;
+  font-size: .75rem;
+  color: #78716c;
+  margin-bottom: .25rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="password"],
+textarea {
+  width: 100%;
+  background-color: #fafaf9; /* stone-50 */
+  border: 1px solid rgba(0,0,0,.1);
+  border-radius: .75rem;
+  padding: .625rem 1rem;
+  font-size: .875rem;
+  font-family: inherit;
+  color: #1c1917;
+  outline: none;
+  transition: border-color .3s;
+}
+
+input::placeholder,
+textarea::placeholder { color: #a8a29e; }
+
+input:focus,
+textarea:focus { border-color: #d97706; }
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* ============ BOUTONS ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-weight: 600;
+  font-size: .875rem;
+  padding: .625rem 1.5rem;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color .3s;
+}
+
+.btn-amber {
+  background-color: #d97706;
+  color: #fff;
+}
+
+.btn-amber:hover { background-color: #f59e0b; }
+
+.btn-emerald {
+  background-color: #052e16;
+  color: #fff;
+}
+
+.btn-emerald:hover { background-color: #14532d; }
