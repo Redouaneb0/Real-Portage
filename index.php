@@ -14,7 +14,7 @@ $pagesAutorisees = [
     'password',
     'reset-password',
     'admin/dashboard',
-    'admin/apprenants',
+    'admin/apprenant',
     'admin/formateurs',
     'admin/modules',
     'admin/creneaux',
