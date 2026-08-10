@@ -58,9 +58,13 @@ $nav = [
     'admin/apprenants' => ['Apprenants', 'M9 8a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2'],
     'admin/formations' => ['Formations', 'M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z'],
     'admin/modules'    => ['Modules', 'M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM8 8h8M8 12h8M8 16h5'],
-    'admin/formateurs' => ['Formateurs', 'M12 8a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4.5 20c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7'],
     'admin/creneaux'   => ['Journées de cours', 'M6 2v3M18 2v3M3 9h18M4 5h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z'],
 ];
+
+// La gestion des formateurs est réservée aux administrateurs.
+if (estAdmin()) {
+    $nav['admin/formateurs'] = ['Formateurs', 'M12 8a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM4.5 20c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
@@ -140,10 +144,17 @@ $nav = [
                     <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbApprenants ?></div>
                     <div class="text-xs text-stone-500 mt-1">Apprenants</div>
                 </a>
+                <?php if (estAdmin()): ?>
                 <a href="index.php?page=admin/formateurs" class="bg-white border border-black/10 rounded-2xl p-5 hover:border-amber-600 transition-colors duration-200">
                     <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
                     <div class="text-xs text-stone-500 mt-1">Formateurs</div>
                 </a>
+                <?php else: ?>
+                <div class="bg-white border border-black/10 rounded-2xl p-5">
+                    <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
+                    <div class="text-xs text-stone-500 mt-1">Formateurs</div>
+                </div>
+                <?php endif; ?>
                 <a href="index.php?page=admin/formations" class="bg-white border border-black/10 rounded-2xl p-5 hover:border-amber-600 transition-colors duration-200">
                     <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormations ?></div>
                     <div class="text-xs text-stone-500 mt-1">Formations</div>

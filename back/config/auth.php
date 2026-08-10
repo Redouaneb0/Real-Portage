@@ -19,10 +19,23 @@ function estConnecte(): bool {
     return !empty($_SESSION['user_id']);
 }
 
+/** L'utilisateur connecté a-t-il le rôle admin ? */
+function estAdmin(): bool {
+    return estConnecte() && ($_SESSION['role'] ?? '') === 'admin';
+}
+
 /** Exige une connexion, sinon redirige vers login. */
 function exigerConnexion(): void {
     if (!estConnecte()) {
         redirigerVers('login');
+    }
+}
+
+/** Exige le rôle admin, sinon redirige vers le tableau de bord. */
+function exigerAdmin(): void {
+    exigerConnexion();
+    if (!estAdmin()) {
+        redirigerVers('admin/dashboard', ['erreur' => 'acces_refuse']);
     }
 }
 
