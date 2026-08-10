@@ -3,10 +3,10 @@
 require_once __DIR__ . '/../../back/config/database.php';
 require_once __DIR__ . '/../../back/config/auth.php';
 
-// On vérifie d'abord que le compte existe toujours en base (déconnexion auto sinon),
-// puis on exige la connexion.
+// Cette page est réservée aux administrateurs : un formateur ne peut ni ajouter,
+// ni modifier, ni consulter la gestion des formateurs.
 verifierCompteEnBase($pdo);
-exigerConnexion();
+exigerAdmin();
 
 $base = 'index.php?page=admin/formateurs';
 
@@ -18,8 +18,11 @@ $succes = '';
 // ============================================
 if (isset($_GET['delete'])) {
     $id = (int) $_GET['delete'];
-    $stmt = $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'formateur'");
-    $stmt->execute([$id]);
+    // On empêche un admin de se supprimer lui-même par erreur depuis cette page.
+    if ($id !== (int) $_SESSION['user_id']) {
+        $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
+        $stmt->execute([$id]);
+    }
     header("Location: $base&success=deleted");
     exit;
 }
@@ -35,6 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $prenom = trim($_POST['prenom'] ?? '');
     $telephone = trim($_POST['telephone'] ?? '');
     $specialites = trim($_POST['specialites'] ?? '');
+    $role = trim($_POST['role'] ?? 'formateur');
+    if (!in_array($role, ['formateur', 'admin'], true)) {
+        $role = 'formateur';
+    }
 
     if (empty($nom) || empty($prenom) || empty($email)) {
         $erreur = "Le nom, le prénom et l'email sont obligatoires.";
@@ -44,16 +51,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreur = "Un mot de passe est obligatoire pour un nouveau formateur.";
     } elseif ($id === 0 && strlen($password) < 8) {
         $erreur = "Le mot de passe doit contenir au moins 8 caractères.";
+    } elseif ($id === (int) $_SESSION['user_id'] && $role !== 'admin') {
+        $erreur = "Vous ne pouvez pas retirer votre propre rôle administrateur depuis cette page.";
     } else {
         if ($id > 0) {
             // Modification : on ne touche jamais au mot de passe ici
-            $stmt = $pdo->prepare("UPDATE users SET email=? WHERE id=?");
-            $stmt->execute([$email, $id]);
+            $stmt = $pdo->prepare("UPDATE users SET email=?, role=? WHERE id=?");
+            $stmt->execute([$email, $role, $id]);
 
             $stmt = $pdo->prepare(
                 "UPDATE profils SET nom=?, prenom=?, telephone=?, specialites=? WHERE user_id=?"
             );
             $stmt->execute([$nom, $prenom, $telephone, $specialites, $id]);
+
+            // Si l'admin modifie son propre compte, on synchronise sa session.
+            if ($id === (int) $_SESSION['user_id']) {
+                $_SESSION['role']  = $role;
+                $_SESSION['email'] = $email;
+            }
 
             header("Location: $base&success=updated");
             exit;
@@ -69,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 try {
                     $pdo->beginTransaction();
 
-                    $stmt = $pdo->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, 'formateur')");
-                    $stmt->execute([$email, $hash]);
+                    $stmt = $pdo->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, ?)");
+                    $stmt->execute([$email, $hash, $role]);
                     $userId = $pdo->lastInsertId();
 
                     $stmt = $pdo->prepare(
@@ -103,27 +118,27 @@ if (isset($_GET['success'])) {
 }
 
 // ============================================
-// SI ON MODIFIE : récupérer le formateur à pré-remplir
+// SI ON MODIFIE : récupérer le compte à pré-remplir
 // ============================================
 $formateurEnEdition = null;
 if (isset($_GET['edit'])) {
     $stmt = $pdo->prepare(
-        "SELECT u.id, u.email, p.nom, p.prenom, p.telephone, p.specialites
+        "SELECT u.id, u.email, u.role, p.nom, p.prenom, p.telephone, p.specialites
          FROM users u JOIN profils p ON p.user_id = u.id
-         WHERE u.id = ? AND u.role = 'formateur'"
+         WHERE u.id = ?"
     );
     $stmt->execute([(int) $_GET['edit']]);
     $formateurEnEdition = $stmt->fetch();
 }
 
 // ============================================
-// LISTE
+// LISTE (formateurs ET admins, puisque le rôle peut être changé depuis cette page)
 // ============================================
 $stmt = $pdo->query(
-    "SELECT u.id, u.email, p.nom, p.prenom, p.telephone, p.specialites
+    "SELECT u.id, u.email, u.role, p.nom, p.prenom, p.telephone, p.specialites
      FROM users u JOIN profils p ON p.user_id = u.id
-     WHERE u.role = 'formateur'
-     ORDER BY p.nom ASC"
+     WHERE u.role IN ('formateur', 'admin')
+     ORDER BY u.role ASC, p.nom ASC"
 );
 $formateurs = $stmt->fetchAll();
 ?>
@@ -181,9 +196,18 @@ $formateurs = $stmt->fetchAll();
                     value="<?= htmlspecialchars($formateurEnEdition['telephone'] ?? '') ?>"
                     class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
 
+                <div>
+                    <label class="block text-xs text-stone-500 mb-1">Rôle</label>
+                    <select name="role"
+                        class="w-full bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+                        <option value="formateur" <?= (($formateurEnEdition['role'] ?? 'formateur') === 'formateur') ? 'selected' : '' ?>>Formateur</option>
+                        <option value="admin" <?= (($formateurEnEdition['role'] ?? '') === 'admin') ? 'selected' : '' ?>>Administrateur</option>
+                    </select>
+                </div>
+
                 <?php if (!$formateurEnEdition): ?>
                     <input type="password" name="password" placeholder="Mot de passe (8 caractères min.)" required minlength="8"
-                        class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+                        class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
                 <?php endif; ?>
 
                 <input type="text" name="specialites" placeholder="Spécialités (ex: Excel, PHP...)"
@@ -214,14 +238,21 @@ $formateurs = $stmt->fetchAll();
                     <?php foreach ($formateurs as $f): ?>
                         <div class="flex items-center justify-between gap-3 px-5 py-4 flex-wrap">
                             <div>
-                                <div class="text-sm font-medium text-emerald-950"><?= htmlspecialchars($f['prenom'] . ' ' . $f['nom']) ?></div>
+                                <div class="text-sm font-medium text-emerald-950 flex items-center gap-2">
+                                    <?= htmlspecialchars($f['prenom'] . ' ' . $f['nom']) ?>
+                                    <?php if ($f['role'] === 'admin'): ?>
+                                        <span class="text-[10px] font-['IBM_Plex_Mono'] uppercase tracking-wide bg-emerald-950/10 text-emerald-800 px-2 py-0.5 rounded-full">Admin</span>
+                                    <?php endif; ?>
+                                </div>
                                 <div class="text-xs text-stone-400"><?= htmlspecialchars($f['email']) ?> · <?= htmlspecialchars($f['specialites'] ?: '—') ?></div>
                             </div>
                             <div class="flex items-center gap-3">
                                 <a href="<?= $base ?>&edit=<?= $f['id'] ?>" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Modifier</a>
-                                <a href="<?= $base ?>&delete=<?= $f['id'] ?>"
-                                   onclick="return confirm('Supprimer ce formateur ?');"
-                                   class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</a>
+                                <?php if ((int) $f['id'] !== (int) $_SESSION['user_id']): ?>
+                                    <a href="<?= $base ?>&delete=<?= $f['id'] ?>"
+                                       onclick="return confirm('Supprimer ce compte ?');"
+                                       class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</a>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
