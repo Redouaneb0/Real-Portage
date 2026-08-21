@@ -2,9 +2,13 @@
 require __DIR__ . '/../back/config/database.php';
 require __DIR__ . '/../back/config/auth.php';
 
-// Déjà connecté ? Direction la home.
+// Déjà connecté ? Direction vers le dashboard suivant le rôle.
 if (estConnecte()) {
-    redirigerVers('admin/dashboard');
+    if (($_SESSION['role'] ?? null) === 'admin') {
+        redirigerVers('admin/dashboard');
+    } else {
+        redirigerVers('formateur/dashboard');
+    }
 }
 
 $erreurs = [];
@@ -75,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email']   = $valeurs['email'];
             $_SESSION['role']    = 'formateur';
 
-            redirigerVers('admin/dashboard');
+            redirigerVers('formateur/dashboard');
         } catch (PDOException $e) {
             $pdo->rollBack();
             $erreurs[] = "Erreur SQL : " . $e->getMessage();

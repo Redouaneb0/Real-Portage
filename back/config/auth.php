@@ -40,6 +40,17 @@ function exigerAdmin(): void {
 }
 
 /**
+ * Bloque l'accès si l'utilisateur connecté n'a pas le rôle requis.
+ * À utiliser APRÈS exigerConnexion() (qui vérifie déjà qu'on est connecté).
+ */
+function exigerRole(string $roleRequis): void
+{
+    if (($_SESSION['role'] ?? null) !== $roleRequis) {
+        redirigerVers('home');
+    }
+}
+
+/**
  * Vérifie que le compte en session existe toujours en base et est actif.
  * Utile si le compte a été supprimé ou désactivé pendant que la session était ouverte
  * (la session seule ne suffit pas à garantir que le compte est toujours valide).

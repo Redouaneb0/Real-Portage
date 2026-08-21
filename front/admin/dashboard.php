@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../back/config/auth.php';
 // puis on exige la connexion : ça couvre à la fois "jamais connecté" et "compte supprimé/désactivé".
 verifierCompteEnBase($pdo);
 exigerConnexion();
+exigerRole('admin');
 
 // Récupération des infos du profil connecté pour l'affichage (avatar, nom, email).
 $stmt = $pdo->prepare(
@@ -96,7 +97,7 @@ if (estAdmin()) {
     <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-blue-950 text-stone-100 z-40 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
 
         <div class="flex items-center gap-2 px-6 h-20 border-b border-white/10 shrink-0">
-            <img src="asset/images/Logo Real-Portage.png" alt="Real Portage" class="w-9 h-9">
+            <a href="index.php?page=home"><img src="asset/images/Logo Real-Portage.png" alt="Real Portage" class="w-9 h-9 hover:scale-110"></a>
             <div>
                 <div class="font-['Fraunces'] font-semibold text-white leading-none">Real Portage</div>
                 <div class="font-['IBM_Plex_Mono'] text-[10px] tracking-[0.18em] uppercase text-amber-400 mt-1">Espace admin</div>

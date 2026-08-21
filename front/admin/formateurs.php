@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../back/config/auth.php';
 // ni modifier, ni consulter la gestion des formateurs.
 verifierCompteEnBase($pdo);
 exigerAdmin();
+exigerRole('admin');
 
 $base = 'index.php?page=admin/formateurs';
 

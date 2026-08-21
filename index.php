@@ -20,6 +20,8 @@ $pagesAutorisees = [
     'admin/creneaux',
     'admin/profil',
     'admin/formations',
+    'formateur/dashboard',
+    'formateur/profil',
 ];
 
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';

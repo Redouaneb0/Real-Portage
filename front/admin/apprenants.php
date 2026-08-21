@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../back/config/auth.php';
 // puis on exige la connexion.
 verifierCompteEnBase($pdo);
 exigerConnexion();
+exigerRole('admin');
 
 $base = 'index.php?page=admin/apprenants';
 
