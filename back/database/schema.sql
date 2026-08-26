@@ -7,9 +7,8 @@ USE bdd_real_portage;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
--- ============================================
 -- Table des utilisateurs (authentification + rôle)
--- ============================================
+
 DROP TABLE IF EXISTS users;
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,9 +19,8 @@ CREATE TABLE users (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des profils (infos perso + CV, alimente la plaquette) - pour les formateurs
--- ============================================
+
 DROP TABLE IF EXISTS profils;
 CREATE TABLE profils (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -42,9 +40,8 @@ CREATE TABLE profils (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des tokens de réinitialisation de mot de passe
--- ============================================
+
 DROP TABLE IF EXISTS password_resets;
 CREATE TABLE password_resets (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -58,9 +55,8 @@ CREATE TABLE password_resets (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des apprenants (distincte de users : ils ne se connectent pas forcément)
--- ============================================
+
 DROP TABLE IF EXISTS apprenants;
 CREATE TABLE apprenants (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -74,9 +70,8 @@ CREATE TABLE apprenants (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des formations (les cours/matières proposés)
--- ============================================
+
 DROP TABLE IF EXISTS formations;
 CREATE TABLE formations (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -85,9 +80,8 @@ CREATE TABLE formations (
     duree_heures INT CHECK (duree_heures > 0)
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des modules (sous-parties d'une formation)
--- ============================================
+
 DROP TABLE IF EXISTS modules;
 CREATE TABLE modules (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -99,9 +93,8 @@ CREATE TABLE modules (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des créneaux = journées de cours (liées à une formation et un formateur)
--- ============================================
+
 DROP TABLE IF EXISTS creneaux;
 CREATE TABLE creneaux (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -119,9 +112,8 @@ CREATE TABLE creneaux (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table de liaison : quel apprenant suit quelle formation
--- ============================================
+
 DROP TABLE IF EXISTS inscriptions;
 CREATE TABLE inscriptions (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -140,14 +132,49 @@ CREATE TABLE inscriptions (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================
 -- Table des paramètres d'envoi d'email (SMTP / PHPMailer)
--- ============================================
+
 DROP TABLE IF EXISTS parametres_mail;
 CREATE TABLE parametres_mail (
     id INT AUTO_INCREMENT PRIMARY KEY,
     cle VARCHAR(100) UNIQUE NOT NULL,
     valeur VARCHAR(255)
+) ENGINE=InnoDB;
+
+
+
+-- Table des documents (bulletins de paie, ordonnances, attestations, autres)
+
+DROP TABLE IF EXISTS documents;
+CREATE TABLE documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    formateur_id INT NOT NULL,
+    depose_par ENUM('admin', 'formateur') NOT NULL,
+    type ENUM('bulletin_paie', 'ordonnance', 'cv', 'attestation', 'autre') NOT NULL DEFAULT 'autre',
+    titre VARCHAR(255) NOT NULL,
+    nom_fichier VARCHAR(255) NOT NULL,      -- nom réel du fichier sur le disque (aléatoire)
+    nom_original VARCHAR(255) NOT NULL,     -- nom affiché à l'utilisateur
+    mois TINYINT NULL,                      -- utilisé uniquement pour les bulletins de paie
+    annee SMALLINT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_documents_formateur
+        FOREIGN KEY (formateur_id) REFERENCES users(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Table des ressources pédagogiques (supports de cours, rattachés à un module)
+DROP TABLE IF EXISTS ressources_pedagogiques;
+CREATE TABLE ressources_pedagogiques (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    module_id INT NOT NULL,
+    titre VARCHAR(255) NOT NULL,
+    description TEXT,
+    nom_fichier VARCHAR(255) NOT NULL,
+    nom_original VARCHAR(255) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ressources_module
+        FOREIGN KEY (module_id) REFERENCES modules(id)
+        ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 SET FOREIGN_KEY_CHECKS = 1;
