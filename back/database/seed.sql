@@ -17,4 +17,3 @@ INSERT INTO parametres_mail (cle, valeur) VALUES
 ('smtp_from_name', 'Real Portage');
 
 -- users/profils : volontairement vide, création via register.php (mot de passe hashé par le code, jamais en dur ici)
--- apprenants, formations, modules, creneaux, inscriptions : à alimenter via le dashboard admin une fois fonctionnel

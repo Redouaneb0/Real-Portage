@@ -7,14 +7,10 @@ verifierCompteEnBase($pdo);
 exigerConnexion();
 exigerRole('formateur');
 
-$userId = $_SESSION['user_id']; // jamais depuis $_GET : impossible de consulter/modifier un autre profil
-
+$userId = $_SESSION['user_id'];
 $erreur = '';
 $succes = '';
 
-// ============================================
-// MODIFICATION DU PROFIL
-// ============================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');
@@ -27,209 +23,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($nom) || empty($prenom)) {
         $erreur = "Le nom et le prénom sont obligatoires.";
     } else {
-        $stmt = $pdo->prepare(
-            "UPDATE profils SET nom=?, prenom=?, telephone=?, specialites=?, bio=?, diplomes=?, experience=? WHERE user_id=?"
-        );
+        $stmt = $pdo->prepare("UPDATE profils SET nom=?, prenom=?, telephone=?, specialites=?, bio=?, diplomes=?, experience=? WHERE user_id=?");
         $stmt->execute([$nom, $prenom, $telephone, $specialites, $bio, $diplomes, $experience, $userId]);
         $succes = "Profil mis à jour avec succès.";
     }
 }
 
-// ============================================
-// RÉCUPÉRATION DES INFOS ACTUELLES (toujours après un éventuel update, pour réafficher à jour)
-// ============================================
-$stmt = $pdo->prepare(
-    "SELECT u.email, p.nom, p.prenom, p.telephone, p.specialites, p.bio, p.diplomes, p.experience
-     FROM users u LEFT JOIN profils p ON p.user_id = u.id
-     WHERE u.id = ?"
-);
+$stmt = $pdo->prepare("SELECT u.email, p.nom, p.prenom, p.telephone, p.specialites, p.bio, p.diplomes, p.experience FROM users u LEFT JOIN profils p ON p.user_id = u.id WHERE u.id = ?");
 $stmt->execute([$userId]);
 $profil = $stmt->fetch();
 
-$nomAffiche = trim(($profil['prenom'] ?? '') . ' ' . ($profil['nom'] ?? ''));
-if ($nomAffiche === '') {
-    $nomAffiche = $profil['email'] ?? 'Utilisateur';
-}
-$initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
+$pageActive = '';
+$pageEyebrow = 'Mon espace';
+$pageTitle = 'Mon profil';
+require __DIR__ . '/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon profil — Real Portage</title>
+<?php if ($succes): ?><p class="bg-emerald-950/5 text-emerald-800 text-sm px-4 py-3 rounded-xl"><?= htmlspecialchars($succes) ?></p><?php endif; ?>
+<?php if ($erreur): ?><p class="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.15);
-            border-radius: 8px;
-        }
-
-        .active-nav {
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
-        }
-
-        .nav-link {
-            color: rgba(255, 255, 255, 0.65);
-        }
-
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-        }
-
-        .nav-soon {
-            color: rgba(255, 255, 255, 0.3);
-            cursor: default;
-        }
-    </style>
-</head>
-
-<body class="bg-stone-100 text-stone-900 antialiased font-['Inter'] selection:bg-amber-400 selection:text-emerald-950">
-
-    <div id="overlay" class="fixed inset-0 bg-emerald-950/40 z-30 hidden lg:hidden"></div>
-
-    <!-- ============ SIDEBAR ============ -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-blue-950 text-stone-100 z-40 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
-
-        <div class="flex items-center gap-2 px-6 h-20 border-b border-white/10 shrink-0">
-            <a href="index.php?page=home"><img src="asset/images/Logo Real-Portage.png" alt="Real Portage" class="w-9 h-9"></a>
-            <div>
-                <div class="font-['Fraunces'] font-semibold text-white leading-none">Real Portage</div>
-                <div class="font-['IBM_Plex_Mono'] text-[10px] tracking-[0.18em] uppercase text-amber-400 mt-1">Espace formateur</div>
-            </div>
-        </div>
-
-        <!--
-============================================
-NAVIGATION FORMATEUR À JOUR — remplace le <nav> existant
-dans front/formateur/dashboard.php ET front/formateur/profil.php
-(les 4 nouvelles pages en sont déjà équipées)
-============================================
--->
-        <nav class="flex-1 px-4 py-6 flex flex-col gap-1">
-            <a href="index.php?page=formateur/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
-                Vue d'ensemble
-            </a>
-            <a href="index.php?page=formateur/planning" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
-                Mon planning
-            </a>
-            <a href="index.php?page=formateur/ressources" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
-                Ressources pédagogiques
-            </a>
-            <a href="index.php?page=formateur/documents" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
-                Mes documents
-            </a>
-        </nav>
-        <!--
-Pense à ajouter/retirer la classe "bg-white/10 text-white" (au lieu de
-"text-stone-100/65 hover:bg-white/5 hover:text-white") sur le lien de la
-page courante, pour garder le surlignage de l'onglet actif.
--->
-
-        <a href="index.php?page=formateur/profil" class="px-6 py-5 border-t border-white/10 shrink-0 bg-white/5">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-['Fraunces'] text-sm font-semibold text-white"><?= htmlspecialchars($initiale) ?></div>
-                <div class="text-sm">
-                    <div class="font-medium text-white leading-none"><?= htmlspecialchars($nomAffiche) ?></div>
-                    <div class="text-stone-100/50 text-xs mt-1"><?= htmlspecialchars($profil['email'] ?? '') ?></div>
-                </div>
-            </div>
-        </a>
-    </aside>
-
-    <!-- ============ CONTENU ============ -->
-    <div class="lg:ml-72 min-h-screen flex flex-col">
-
-        <header class="sticky top-0 z-20 bg-stone-100/90 backdrop-blur border-b border-black/10 px-6 h-20 flex items-center gap-4">
-            <button id="menuBtn" class="lg:hidden text-emerald-950">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M4 7h16M4 12h16M4 17h16" />
-                </svg>
-            </button>
-            <div>
-                <div class="font-['IBM_Plex_Mono'] text-[11px] tracking-[0.18em] uppercase text-amber-600">Mon espace</div>
-                <h1 class="font-['Fraunces'] text-xl font-semibold text-emerald-950">Mon profil</h1>
-            </div>
-        </header>
-
-        <main class="flex-1 p-5 lg:p-8">
-            <div class="max-w-2xl">
-
-                <?php if ($succes): ?>
-                    <p class="bg-emerald-950/5 text-emerald-800 text-sm px-4 py-3 rounded-xl mb-5"><?= htmlspecialchars($succes) ?></p>
-                <?php endif; ?>
-                <?php if ($erreur): ?>
-                    <p class="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl mb-5"><?= htmlspecialchars($erreur) ?></p>
-                <?php endif; ?>
-
-                <div class="bg-white border border-black/10 rounded-2xl p-6">
-                    <div class="mb-5">
-                        <label class="block text-xs text-stone-500 mb-1">Adresse email</label>
-                        <div class="text-sm text-emerald-950 font-medium"><?= htmlspecialchars($profil['email'] ?? '') ?></div>
-                        <p class="text-xs text-stone-400 mt-1">L'email ne peut pas être modifié ici. Contactez l'administrateur si besoin.</p>
-                    </div>
-
-                    <form method="POST" action="index.php?page=formateur/profil" class="grid sm:grid-cols-2 gap-4">
-                        <input type="text" name="nom" placeholder="Nom" required
-                            value="<?= htmlspecialchars($profil['nom'] ?? '') ?>"
-                            class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-
-                        <input type="text" name="prenom" placeholder="Prénom" required
-                            value="<?= htmlspecialchars($profil['prenom'] ?? '') ?>"
-                            class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-
-                        <input type="tel" name="telephone" placeholder="Téléphone"
-                            value="<?= htmlspecialchars($profil['telephone'] ?? '') ?>"
-                            class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-
-                        <input type="text" name="specialites" placeholder="Spécialités (ex: Excel, PHP...)"
-                            value="<?= htmlspecialchars($profil['specialites'] ?? '') ?>"
-                            class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-
-                        <textarea name="bio" placeholder="Présentation courte" rows="3"
-                            class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['bio'] ?? '') ?></textarea>
-
-                        <textarea name="diplomes" placeholder="Diplômes" rows="2"
-                            class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['diplomes'] ?? '') ?></textarea>
-
-                        <textarea name="experience" placeholder="Expérience" rows="2"
-                            class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['experience'] ?? '') ?></textarea>
-
-                        <button type="submit" class="sm:col-span-2 bg-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-amber-500 w-fit">
-                            Enregistrer les modifications
-                        </button>
-                    </form>
-                </div>
-
-            </div>
-        </main>
+<div class="bg-white border border-black/10 rounded-2xl p-6 max-w-2xl">
+    <div class="mb-5">
+        <label class="block text-xs text-stone-500 mb-1">Adresse email</label>
+        <div class="text-sm text-emerald-950 font-medium"><?= htmlspecialchars($profil['email'] ?? '') ?></div>
+        <p class="text-xs text-stone-400 mt-1">L'email ne peut pas être modifié ici. Contactez l'administrateur si besoin.</p>
     </div>
 
-    <script>
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('overlay');
-        document.getElementById('menuBtn').addEventListener('click', () => {
-            sidebar.classList.remove('-translate-x-full');
-            overlay.classList.remove('hidden');
-        });
-        overlay.addEventListener('click', () => {
-            sidebar.classList.add('-translate-x-full');
-            overlay.classList.add('hidden');
-        });
-    </script>
-</body>
+    <form method="POST" action="index.php?page=formateur/profil" class="grid sm:grid-cols-2 gap-4">
+        <input type="text" name="nom" placeholder="Nom" required value="<?= htmlspecialchars($profil['nom'] ?? '') ?>" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="prenom" placeholder="Prénom" required value="<?= htmlspecialchars($profil['prenom'] ?? '') ?>" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="tel" name="telephone" placeholder="Téléphone" value="<?= htmlspecialchars($profil['telephone'] ?? '') ?>" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="specialites" placeholder="Spécialités (ex: Excel, PHP...)" value="<?= htmlspecialchars($profil['specialites'] ?? '') ?>" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <textarea name="bio" placeholder="Présentation courte" rows="3" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['bio'] ?? '') ?></textarea>
+        <textarea name="diplomes" placeholder="Diplômes" rows="2" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['diplomes'] ?? '') ?></textarea>
+        <textarea name="experience" placeholder="Expérience" rows="2" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($profil['experience'] ?? '') ?></textarea>
+        <button type="submit" class="sm:col-span-2 bg-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-amber-500 w-fit">Enregistrer les modifications</button>
+    </form>
+</div>
 
-</html>
+<?php require __DIR__ . '/includes/footer.php'; ?>

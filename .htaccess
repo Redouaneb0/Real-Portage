@@ -1,0 +1,16 @@
+# ============================================
+# .htaccess — racine du projet Real Portage
+# ============================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^back/ - [F,L]
+    RewriteRule ^front/.*\.php$ - [F,L]
+</IfModule>
+
+<FilesMatch "\.sql$">
+    Require all denied
+</FilesMatch>
