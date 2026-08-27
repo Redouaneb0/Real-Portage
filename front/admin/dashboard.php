@@ -60,6 +60,9 @@ $nav = [
     'admin/formations' => ['Formations', 'M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z'],
     'admin/modules'    => ['Modules', 'M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM8 8h8M8 12h8M8 16h5'],
     'admin/creneaux'   => ['Journées de cours', 'M6 2v3M18 2v3M3 9h18M4 5h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z'],
+    'admin/documents'  => ['Documents', 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6'],
+    'admin/ressources' => ['Ressources pédagogiques', 'M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM8 8h8M8 12h8M8 16h5'],
+    'admin/planning' => ['Planning', 'M6 2v3M18 2v3M3 9h18M4 5h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z'],
 ];
 
 // La gestion des formateurs est réservée aux administrateurs.
@@ -81,11 +84,29 @@ if (estAdmin()) {
 
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 8px; }
-        .active-nav { background: rgba(255,255,255,0.08); color: #fff; }
-        .nav-link { color: rgba(255,255,255,0.65); }
-        .nav-link:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+        }
+
+        .active-nav {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
     </style>
 </head>
 
@@ -107,8 +128,10 @@ if (estAdmin()) {
         <nav class="flex-1 px-4 py-6 flex flex-col gap-1">
             <?php foreach ($nav as $key => [$label, $iconPath]): ?>
                 <a href="index.php?page=<?= $key ?>"
-                   class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-200 <?= $page === $key ? 'active-nav' : '' ?>">
-                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="<?= $iconPath ?>"/></svg>
+                    class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-200 <?= $page === $key ? 'active-nav' : '' ?>">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="<?= $iconPath ?>" />
+                    </svg>
                     <?= $label ?>
                 </a>
             <?php endforeach; ?>
@@ -130,7 +153,9 @@ if (estAdmin()) {
 
         <header class="sticky top-0 z-20 bg-stone-100/90 backdrop-blur border-b border-black/10 px-6 h-20 flex items-center gap-4">
             <button id="menuBtn" class="lg:hidden text-emerald-950">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
             </button>
             <div>
                 <div class="font-['IBM_Plex_Mono'] text-[11px] tracking-[0.18em] uppercase text-amber-600">Tableau de bord</div>
@@ -146,15 +171,15 @@ if (estAdmin()) {
                     <div class="text-xs text-stone-500 mt-1">Apprenants</div>
                 </a>
                 <?php if (estAdmin()): ?>
-                <a href="index.php?page=admin/formateurs" class="bg-white border border-black/10 rounded-2xl p-5 hover:border-amber-600 transition-colors duration-200">
-                    <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
-                    <div class="text-xs text-stone-500 mt-1">Formateurs</div>
-                </a>
+                    <a href="index.php?page=admin/formateurs" class="bg-white border border-black/10 rounded-2xl p-5 hover:border-amber-600 transition-colors duration-200">
+                        <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
+                        <div class="text-xs text-stone-500 mt-1">Formateurs</div>
+                    </a>
                 <?php else: ?>
-                <div class="bg-white border border-black/10 rounded-2xl p-5">
-                    <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
-                    <div class="text-xs text-stone-500 mt-1">Formateurs</div>
-                </div>
+                    <div class="bg-white border border-black/10 rounded-2xl p-5">
+                        <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormateurs ?></div>
+                        <div class="text-xs text-stone-500 mt-1">Formateurs</div>
+                    </div>
                 <?php endif; ?>
                 <a href="index.php?page=admin/formations" class="bg-white border border-black/10 rounded-2xl p-5 hover:border-amber-600 transition-colors duration-200">
                     <div class="font-['Fraunces'] text-3xl text-emerald-950"><?= $nbFormations ?></div>

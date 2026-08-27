@@ -142,7 +142,6 @@ CREATE TABLE parametres_mail (
 ) ENGINE=InnoDB;
 
 
-
 -- Table des documents (bulletins de paie, ordonnances, attestations, autres)
 
 DROP TABLE IF EXISTS documents;

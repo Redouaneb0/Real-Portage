@@ -39,6 +39,7 @@ $initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,6 +47,7 @@ $initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-stone-100 text-stone-900 font-['Inter']">
 
     <div id="overlay" class="fixed inset-0 bg-emerald-950/40 z-30 hidden lg:hidden"></div>
@@ -78,7 +80,9 @@ $initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
     <div class="lg:ml-72 min-h-screen flex flex-col">
         <header class="sticky top-0 z-20 bg-stone-100/90 backdrop-blur border-b border-black/10 px-6 h-20 flex items-center gap-4">
             <button id="menuBtn" class="lg:hidden text-emerald-950">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
             </button>
             <div>
                 <div class="font-['IBM_Plex_Mono'] text-[11px] tracking-[0.18em] uppercase text-amber-600">Mon espace</div>
@@ -109,8 +113,8 @@ $initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
                                                     <div class="text-xs text-stone-400 mt-0.5"><?= htmlspecialchars($r['description']) ?></div>
                                                 <?php endif; ?>
                                             </div>
-                                            <a href="index.php?page=document-fichier&id=<?= $r['id'] ?>&action=download"
-                                               class="text-sm text-amber-600 hover:text-amber-700 font-medium shrink-0">Télécharger</a>
+                                            <a href="index.php?page=document-fichier&id=<?= $r['id'] ?>&type=ressource&action=download"
+                                                class="text-sm text-amber-600 hover:text-amber-700 font-medium shrink-0">Télécharger</a>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -135,4 +139,5 @@ $initiale = mb_strtoupper(mb_substr($nomAffiche, 0, 1));
         });
     </script>
 </body>
+
 </html>
