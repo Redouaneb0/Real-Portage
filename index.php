@@ -20,9 +20,10 @@ $pagesAutorisees = [
     'admin/creneaux',
     'admin/profil',
     'admin/formations',
+    'admin/documents',        
     'formateur/dashboard',
     'formateur/profil',
-    'formateur/planning',     
+    'formateur/planning',
     'formateur/ressources',
     'formateur/documents',
     'document-fichier',       // — sert les fichiers de manière sécurisée

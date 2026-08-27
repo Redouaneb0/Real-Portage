@@ -87,12 +87,34 @@ $statuts = ['prevu' => 'Prévu', 'confirme' => 'Confirmé', 'annule' => 'Annulé
 
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 8px; }
-        .active-nav { background: rgba(255,255,255,0.08); color: #fff; }
-        .nav-link { color: rgba(255,255,255,0.65); }
-        .nav-link:hover { background: rgba(255,255,255,0.05); color: #fff; }
-        .nav-soon { color: rgba(255,255,255,0.3); cursor: default; }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+        }
+
+        .active-nav {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .nav-soon {
+            color: rgba(255, 255, 255, 0.3);
+            cursor: default;
+        }
     </style>
 </head>
 
@@ -111,28 +133,32 @@ $statuts = ['prevu' => 'Prévu', 'confirme' => 'Confirmé', 'annule' => 'Annulé
             </div>
         </div>
 
+        <!--
+============================================
+NAVIGATION FORMATEUR À JOUR — remplace le <nav> existant
+dans front/formateur/dashboard.php ET front/formateur/profil.php
+(les 4 nouvelles pages en sont déjà équipées)
+============================================
+-->
         <nav class="flex-1 px-4 py-6 flex flex-col gap-1">
-            <a href="index.php?page=formateur/dashboard" class="nav-link active-nav flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-200">
-                <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <a href="index.php?page=formateur/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
                 Vue d'ensemble
             </a>
-
-            <div class="nav-soon flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium">
-                <span class="flex items-center gap-3">
-                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM8 8h8M8 12h8M8 16h5"/></svg>
-                    Ressources pédagogiques
-                </span>
-                <span class="font-['IBM_Plex_Mono'] text-[9px] tracking-wider uppercase bg-white/10 px-2 py-0.5 rounded-full">Bientôt</span>
-            </div>
-
-            <div class="nav-soon flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium">
-                <span class="flex items-center gap-3">
-                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
-                    Mes documents
-                </span>
-                <span class="font-['IBM_Plex_Mono'] text-[9px] tracking-wider uppercase bg-white/10 px-2 py-0.5 rounded-full">Bientôt</span>
-            </div>
+            <a href="index.php?page=formateur/planning" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
+                Mon planning
+            </a>
+            <a href="index.php?page=formateur/ressources" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
+                Ressources pédagogiques
+            </a>
+            <a href="index.php?page=formateur/documents" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-100/65 hover:bg-white/5 hover:text-white transition-colors duration-200">
+                Mes documents
+            </a>
         </nav>
+        <!--
+Pense à ajouter/retirer la classe "bg-white/10 text-white" (au lieu de
+"text-stone-100/65 hover:bg-white/5 hover:text-white") sur le lien de la
+page courante, pour garder le surlignage de l'onglet actif.
+-->
 
         <a href="index.php?page=formateur/profil" class="px-6 py-5 border-t border-white/10 shrink-0 hover:bg-white/5 transition-colors duration-200">
             <div class="flex items-center gap-3">
@@ -150,7 +176,9 @@ $statuts = ['prevu' => 'Prévu', 'confirme' => 'Confirmé', 'annule' => 'Annulé
 
         <header class="sticky top-0 z-20 bg-stone-100/90 backdrop-blur border-b border-black/10 px-6 h-20 flex items-center gap-4">
             <button id="menuBtn" class="lg:hidden text-emerald-950">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
             </button>
             <div>
                 <div class="font-['IBM_Plex_Mono'] text-[11px] tracking-[0.18em] uppercase text-amber-600">Mon espace</div>
