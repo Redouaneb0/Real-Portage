@@ -1,3 +1,4 @@
+<?php $currentPage = $currentPage ?? 'home'; ?>
 <!-- ============ FOOTER ============ -->
 <footer class="bg-stone-200 py-12 pb-9">
   <div class="max-w-[1180px] mx-auto px-6 md:px-8">

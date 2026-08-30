@@ -35,7 +35,6 @@ $pagesAutorisees = [
 ];
 
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';
-$currentPage = $page;
 
 
 if (!in_array($page, $pagesAutorisees, true)) {
