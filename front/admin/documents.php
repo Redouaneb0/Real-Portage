@@ -15,14 +15,17 @@ $succes = '';
 $typesLabels = ['bulletin_paie' => 'Bulletin de paie', 'ordonnance' => 'Ordonnance', 'cv' => 'CV', 'attestation' => 'Attestation', 'autre' => 'Autre document'];
 $moisNoms = ['', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
-if (isset($_GET['delete'])) {
-    $id = (int) $_GET['delete'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+    verifierCsrf();
+    $id = (int) $_POST['delete_id'];
     $stmt = $pdo->prepare("SELECT nom_fichier FROM documents WHERE id = ?");
     $stmt->execute([$id]);
     $doc = $stmt->fetch();
     if ($doc) {
         $chemin = __DIR__ . '/../../back/uploads/documents/' . $doc['nom_fichier'];
-        if (file_exists($chemin)) { unlink($chemin); }
+        if (file_exists($chemin)) {
+            unlink($chemin);
+        }
         $stmt = $pdo->prepare("DELETE FROM documents WHERE id = ?");
         $stmt->execute([$id]);
     }
@@ -30,7 +33,8 @@ if (isset($_GET['delete'])) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formateur_id'])) {
+    verifierCsrf();
     $formateurId = (int) ($_POST['formateur_id'] ?? 0);
     $type = $_POST['type'] ?? 'autre';
     $titre = trim($_POST['titre'] ?? '');
@@ -62,7 +66,10 @@ $formateurs = $pdo->query("SELECT u.id, p.nom, p.prenom FROM users u JOIN profil
 $filtreFormateur = (int) ($_GET['formateur'] ?? 0);
 $sql = "SELECT d.*, p.nom, p.prenom FROM documents d JOIN users u ON u.id = d.formateur_id JOIN profils p ON p.user_id = u.id";
 $params = [];
-if ($filtreFormateur) { $sql .= " WHERE d.formateur_id = ?"; $params[] = $filtreFormateur; }
+if ($filtreFormateur) {
+    $sql .= " WHERE d.formateur_id = ?";
+    $params[] = $filtreFormateur;
+}
 $sql .= " ORDER BY d.created_at DESC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -81,28 +88,29 @@ require __DIR__ . '/includes/header.php';
 <div class="bg-white border border-black/10 rounded-2xl p-6">
     <h2 class="font-['Fraunces'] text-lg font-semibold text-emerald-950 mb-4">Déposer un document pour un formateur</h2>
     <form method="POST" enctype="multipart/form-data" action="<?= $base ?>" class="grid sm:grid-cols-2 gap-4" id="docForm">
-        <select name="formateur_id" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <?= champCsrf() ?>
+        <select name="formateur_id" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <option value="">Formateur concerné</option>
             <?php foreach ($formateurs as $f): ?><option value="<?= $f['id'] ?>"><?= htmlspecialchars($f['prenom'] . ' ' . $f['nom']) ?></option><?php endforeach; ?>
         </select>
-        <select name="type" id="typeSelect" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <select name="type" id="typeSelect" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <?php foreach ($typesLabels as $val => $label): ?><option value="<?= $val ?>"><?= $label ?></option><?php endforeach; ?>
         </select>
-        <input type="text" name="titre" placeholder="Titre du document" required class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="titre" placeholder="Titre du document" required class="sm:col-span-2 w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
         <div id="champsMois" class="hidden sm:col-span-2 grid grid-cols-2 gap-4">
-            <select name="mois" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+            <select name="mois" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
                 <?php foreach ($moisNoms as $i => $nom): if ($i === 0) continue; ?><option value="<?= $i ?>"><?= $nom ?></option><?php endforeach; ?>
             </select>
-            <input type="number" name="annee" placeholder="Année" value="<?= date('Y') ?>" min="2020" max="2100" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+            <input type="number" name="annee" placeholder="Année" value="<?= date('Y') ?>" min="2020" max="2100" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
         </div>
-        <input type="file" name="document" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-600">
+        <input type="file" name="document" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="sm:col-span-2 w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-600">
         <button type="submit" class="sm:col-span-2 bg-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-amber-500 w-fit">Déposer le document</button>
     </form>
 </div>
 
 <form method="GET" action="index.php" class="flex gap-2">
     <input type="hidden" name="page" value="admin/documents">
-    <select name="formateur" onchange="this.form.submit()" class="bg-white border border-black/10 rounded-full px-4 py-2 text-sm outline-none">
+    <select name="formateur" onchange="this.form.submit()" class="w-full sm:w-auto min-w-0 bg-white border border-black/10 rounded-full px-4 py-2 text-sm outline-none">
         <option value="">Tous les formateurs</option>
         <?php foreach ($formateurs as $f): ?><option value="<?= $f['id'] ?>" <?= $filtreFormateur === $f['id'] ? 'selected' : '' ?>><?= htmlspecialchars($f['prenom'] . ' ' . $f['nom']) ?></option><?php endforeach; ?>
     </select>
@@ -115,20 +123,24 @@ require __DIR__ . '/includes/header.php';
         <div class="flex flex-col divide-y divide-black/5">
             <?php foreach ($documents as $d): ?>
                 <div class="flex items-center justify-between px-5 py-4 flex-wrap gap-3">
-                    <div>
-                        <div class="text-sm font-medium text-emerald-950">
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-emerald-950 truncate">
                             <?= htmlspecialchars($d['titre']) ?>
                             <?php if ($d['type'] === 'bulletin_paie' && $d['mois'] && $d['annee']): ?><span class="text-stone-400 font-normal">— <?= $moisNoms[(int) $d['mois']] ?> <?= $d['annee'] ?></span><?php endif; ?>
                         </div>
-                        <div class="text-xs text-stone-400">
+                        <div class="text-xs text-stone-400 truncate">
                             <?= htmlspecialchars($d['prenom'] . ' ' . $d['nom']) ?> · <?= $typesLabels[$d['type']] ?? $d['type'] ?> ·
                             déposé par <?= $d['depose_par'] === 'admin' ? "l'administrateur" : 'le formateur' ?> · <?= date('d/m/Y', strtotime($d['created_at'])) ?>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <a href="index.php?page=document-fichier&id=<?= $d['id'] ?>&action=view" target="_blank" class="text-sm text-stone-500 hover:text-emerald-950 font-medium">Aperçu</a>
                         <a href="index.php?page=document-fichier&id=<?= $d['id'] ?>&action=download" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Télécharger</a>
-                        <a href="<?= $base ?>&delete=<?= $d['id'] ?>" onclick="return confirm('Supprimer ce document ?');" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</a>
+                        <form method="POST" action="<?= $base ?>" onsubmit="return confirm('Supprimer ce document ?');" class="inline">
+                            <?= champCsrf() ?>
+                            <input type="hidden" name="delete_id" value="<?= $d['id'] ?>">
+                            <button type="submit" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</button>
+                        </form>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -139,7 +151,10 @@ require __DIR__ . '/includes/header.php';
 <script>
     const typeSelect = document.getElementById('typeSelect');
     const champsMois = document.getElementById('champsMois');
-    function toggleChampsMois() { champsMois.classList.toggle('hidden', typeSelect.value !== 'bulletin_paie'); }
+
+    function toggleChampsMois() {
+        champsMois.classList.toggle('hidden', typeSelect.value !== 'bulletin_paie');
+    }
     typeSelect.addEventListener('change', toggleChampsMois);
     toggleChampsMois();
 </script>

@@ -11,15 +11,40 @@ $base = 'index.php?page=admin/creneaux';
 $erreur = '';
 $succes = '';
 
-if (isset($_GET['delete'])) {
-    $id = (int) $_GET['delete'];
+/**
+ * Vérifie qu'une chaîne est bien une date/heure valide au format attendu
+ * par un <input type="datetime-local"> (YYYY-MM-DDTHH:MM), ET que la date
+ * existe réellement (rejette 11111-11-11, 2026-02-30, etc.).
+ */
+function estDateHeureValide(string $valeur): bool
+{
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/', $valeur, $m)) {
+        return false;
+    }
+    [, $annee, $mois, $jour, $heure, $minute] = $m;
+    if ((int) $annee < 2000 || (int) $annee > 2100) {
+        return false; // borne raisonnable, évite les années à 5 chiffres ou farfelues
+    }
+    if (!checkdate((int) $mois, (int) $jour, (int) $annee)) {
+        return false; // rejette les dates qui n'existent pas (30 février, etc.)
+    }
+    if ((int) $heure > 23 || (int) $minute > 59) {
+        return false;
+    }
+    return true;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+    verifierCsrf();
+    $id = (int) $_POST['delete_id'];
     $stmt = $pdo->prepare("DELETE FROM creneaux WHERE id = ?");
     $stmt->execute([$id]);
     header("Location: $base&success=deleted");
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formation_id'])) {
+    verifierCsrf();
     $id = (int) ($_POST['id'] ?? 0);
     $formationId = (int) ($_POST['formation_id'] ?? 0);
     $formateurId = (int) ($_POST['formateur_id'] ?? 0);
@@ -30,6 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$formationId || !$formateurId || empty($dateDebut) || empty($dateFin)) {
         $erreur = "Formation, formateur, date de début et date de fin sont obligatoires.";
+    } elseif (!estDateHeureValide($dateDebut) || !estDateHeureValide($dateFin)) {
+        $erreur = "La date saisie n'est pas valide. Merci d'utiliser le sélecteur de date plutôt que de taper l'année à la main.";
     } elseif ($dateFin < $dateDebut) {
         $erreur = "La date de fin ne peut pas être avant la date de début.";
     } else {
@@ -82,25 +109,32 @@ require __DIR__ . '/includes/header.php';
 <div class="bg-white border border-black/10 rounded-2xl p-6">
     <h2 class="font-['Fraunces'] text-lg font-semibold text-emerald-950 mb-4"><?= $creneauEnEdition ? 'Modifier la journée de cours' : 'Ajouter une journée de cours' ?></h2>
     <form method="POST" action="<?= $base ?>" class="grid sm:grid-cols-2 gap-4">
+        <?= champCsrf() ?>
         <?php if ($creneauEnEdition): ?><input type="hidden" name="id" value="<?= $creneauEnEdition['id'] ?>"><?php endif; ?>
-        <select name="formation_id" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <select name="formation_id" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <option value="">Formation</option>
             <?php foreach ($formations as $f): ?><option value="<?= $f['id'] ?>" <?= (isset($creneauEnEdition['formation_id']) && $creneauEnEdition['formation_id'] == $f['id']) ? 'selected' : '' ?>><?= htmlspecialchars($f['titre']) ?></option><?php endforeach; ?>
         </select>
-        <select name="formateur_id" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <select name="formateur_id" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <option value="">Formateur</option>
             <?php foreach ($formateursList as $f): ?><option value="<?= $f['id'] ?>" <?= (isset($creneauEnEdition['formateur_id']) && $creneauEnEdition['formateur_id'] == $f['id']) ? 'selected' : '' ?>><?= htmlspecialchars($f['prenom'] . ' ' . $f['nom']) ?></option><?php endforeach; ?>
         </select>
         <div>
             <label class="block text-xs text-stone-500 mb-1">Date et heure de début</label>
-            <input type="datetime-local" name="date_debut" required value="<?= isset($creneauEnEdition['date_debut']) ? str_replace(' ', 'T', substr($creneauEnEdition['date_debut'], 0, 16)) : '' ?>" class="w-full bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+            <input type="datetime-local" name="date_debut" required
+                min="2026-09-03T00:00" max="2100-12-31T23:59"
+                value="<?= isset($creneauEnEdition['date_debut']) ? str_replace(' ', 'T', substr($creneauEnEdition['date_debut'], 0, 16)) : '' ?>"
+                class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
         </div>
         <div>
             <label class="block text-xs text-stone-500 mb-1">Date et heure de fin</label>
-            <input type="datetime-local" name="date_fin" required value="<?= isset($creneauEnEdition['date_fin']) ? str_replace(' ', 'T', substr($creneauEnEdition['date_fin'], 0, 16)) : '' ?>" class="w-full bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+            <input type="datetime-local" name="date_fin" required
+                min="2026-09-03T00:00" max="2100-12-31T23:59"
+                value="<?= isset($creneauEnEdition['date_fin']) ? str_replace(' ', 'T', substr($creneauEnEdition['date_fin'], 0, 16)) : '' ?>"
+                class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
         </div>
-        <input type="text" name="lieu" placeholder="Lieu (ex: Salle A)" value="<?= htmlspecialchars($creneauEnEdition['lieu'] ?? '') ?>" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-        <select name="statut" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="lieu" placeholder="Lieu (ex: Salle A)" value="<?= htmlspecialchars($creneauEnEdition['lieu'] ?? '') ?>" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <select name="statut" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <?php foreach ($statuts as $val => $label): ?><option value="<?= $val ?>" <?= (isset($creneauEnEdition['statut']) && $creneauEnEdition['statut'] === $val) ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
         </select>
         <div class="sm:col-span-2 flex gap-3">
@@ -117,14 +151,18 @@ require __DIR__ . '/includes/header.php';
         <div class="flex flex-col divide-y divide-black/5">
             <?php foreach ($creneaux as $c): ?>
                 <div class="flex items-center justify-between gap-3 px-5 py-4 flex-wrap">
-                    <div>
-                        <div class="text-sm font-medium text-emerald-950"><?= htmlspecialchars($c['formation_titre']) ?></div>
-                        <div class="text-xs text-stone-400"><?= htmlspecialchars($c['formateur_prenom'] . ' ' . $c['formateur_nom']) ?> · <?= date('d/m/Y H:i', strtotime($c['date_debut'])) ?> → <?= date('d/m/Y H:i', strtotime($c['date_fin'])) ?><?= $c['lieu'] ? ' · ' . htmlspecialchars($c['lieu']) : '' ?></div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-emerald-950 truncate"><?= htmlspecialchars($c['formation_titre']) ?></div>
+                        <div class="text-xs text-stone-400 truncate"><?= htmlspecialchars($c['formateur_prenom'] . ' ' . $c['formateur_nom']) ?> · <?= date('d/m/Y H:i', strtotime($c['date_debut'])) ?> → <?= date('d/m/Y H:i', strtotime($c['date_fin'])) ?><?= $c['lieu'] ? ' · ' . htmlspecialchars($c['lieu']) : '' ?></div>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <span class="text-xs bg-stone-100 border border-black/5 px-2.5 py-1 rounded-full text-stone-600"><?= $statuts[$c['statut']] ?? $c['statut'] ?></span>
                         <a href="<?= $base ?>&edit=<?= $c['id'] ?>" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Modifier</a>
-                        <a href="<?= $base ?>&delete=<?= $c['id'] ?>" onclick="return confirm('Supprimer cette journée de cours ?');" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</a>
+                        <form method="POST" action="<?= $base ?>" onsubmit="return confirm('Supprimer cette journée de cours ?');" class="inline">
+                            <?= champCsrf() ?>
+                            <input type="hidden" name="delete_id" value="<?= $c['id'] ?>">
+                            <button type="submit" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</button>
+                        </form>
                     </div>
                 </div>
             <?php endforeach; ?>

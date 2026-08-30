@@ -11,15 +11,17 @@ $base = 'index.php?page=admin/formations';
 $erreur = '';
 $succes = '';
 
-if (isset($_GET['delete'])) {
-    $id = (int) $_GET['delete'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+    verifierCsrf();
+    $id = (int) $_POST['delete_id'];
     $stmt = $pdo->prepare("DELETE FROM formations WHERE id = ?");
     $stmt->execute([$id]);
     header("Location: $base&success=deleted");
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titre'])) {
+    verifierCsrf();
     $id = (int) ($_POST['id'] ?? 0);
     $titre = trim($_POST['titre'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -74,10 +76,11 @@ require __DIR__ . '/includes/header.php';
 <div class="bg-white border border-black/10 rounded-2xl p-6">
     <h2 class="font-['Fraunces'] text-lg font-semibold text-emerald-950 mb-4"><?= $formationEnEdition ? 'Modifier la formation' : 'Ajouter une formation' ?></h2>
     <form method="POST" action="<?= $base ?>" class="grid sm:grid-cols-2 gap-4">
+        <?= champCsrf() ?>
         <?php if ($formationEnEdition): ?><input type="hidden" name="id" value="<?= $formationEnEdition['id'] ?>"><?php endif; ?>
-        <input type="text" name="titre" placeholder="Titre de la formation" required value="<?= htmlspecialchars($formationEnEdition['titre'] ?? '') ?>" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-        <textarea name="description" placeholder="Description" rows="3" class="sm:col-span-2 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($formationEnEdition['description'] ?? '') ?></textarea>
-        <input type="number" name="duree_heures" placeholder="Durée totale (heures)" min="1" value="<?= htmlspecialchars($formationEnEdition['duree_heures'] ?? '') ?>" class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="titre" placeholder="Titre de la formation" required value="<?= htmlspecialchars($formationEnEdition['titre'] ?? '') ?>" class="sm:col-span-2 w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <textarea name="description" placeholder="Description" rows="3" class="sm:col-span-2 w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600"><?= htmlspecialchars($formationEnEdition['description'] ?? '') ?></textarea>
+        <input type="number" name="duree_heures" placeholder="Durée totale (heures)" min="1" value="<?= htmlspecialchars($formationEnEdition['duree_heures'] ?? '') ?>" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
         <div class="sm:col-span-2 flex gap-3">
             <button type="submit" class="bg-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-amber-500"><?= $formationEnEdition ? 'Enregistrer les modifications' : 'Ajouter' ?></button>
             <?php if ($formationEnEdition): ?><a href="<?= $base ?>" class="text-sm text-stone-500 hover:text-emerald-950 px-4 py-2.5">Annuler</a><?php endif; ?>
@@ -92,13 +95,17 @@ require __DIR__ . '/includes/header.php';
         <div class="flex flex-col divide-y divide-black/5">
             <?php foreach ($formations as $f): ?>
                 <div class="flex items-center justify-between gap-3 px-5 py-4 flex-wrap">
-                    <div>
-                        <div class="text-sm font-medium text-emerald-950"><?= htmlspecialchars($f['titre']) ?></div>
-                        <div class="text-xs text-stone-400"><?= (int) $f['duree_heures'] ?>h · <?= (int) $f['nb_modules'] ?> module<?= $f['nb_modules'] > 1 ? 's' : '' ?> · <?= (int) $f['nb_creneaux'] ?> journée<?= $f['nb_creneaux'] > 1 ? 's' : '' ?> de cours</div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-emerald-950 truncate"><?= htmlspecialchars($f['titre']) ?></div>
+                        <div class="text-xs text-stone-400 truncate"><?= (int) $f['duree_heures'] ?>h · <?= (int) $f['nb_modules'] ?> module<?= $f['nb_modules'] > 1 ? 's' : '' ?> · <?= (int) $f['nb_creneaux'] ?> journée<?= $f['nb_creneaux'] > 1 ? 's' : '' ?> de cours</div>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <a href="<?= $base ?>&edit=<?= $f['id'] ?>" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Modifier</a>
-                        <a href="<?= $base ?>&delete=<?= $f['id'] ?>" onclick="return confirm('Supprimer cette formation ? Ses modules et créneaux liés seront aussi supprimés.');" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</a>
+                        <form method="POST" action="<?= $base ?>" onsubmit="return confirm('Supprimer cette formation ? Ses modules et créneaux liés seront aussi supprimés.');" class="inline">
+                            <?= champCsrf() ?>
+                            <input type="hidden" name="delete_id" value="<?= $f['id'] ?>">
+                            <button type="submit" class="text-sm text-red-500 hover:text-red-700 font-medium">Supprimer</button>
+                        </form>
                     </div>
                 </div>
             <?php endforeach; ?>

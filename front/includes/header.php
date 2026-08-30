@@ -58,10 +58,19 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
 
     <?php if (estConnecte()): ?>
       <a href="?page=logout" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
+        <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+          <path d="M16 17l5-5-5-5"/>
+          <path d="M21 12H9"/>
+        </svg>
         Déconnexion
       </a>
     <?php else: ?>
       <a href="?page=register" class="hidden md:inline-flex items-center gap-2 font-semibold text-sm px-6 py-3 rounded-full bg-emerald-950 text-stone-100 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2">
+        <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
         Inscription / Connexion
       </a>
     <?php endif; ?>
@@ -75,15 +84,28 @@ $logoColor   = ($currentPage === 'home') ? 'text-white' : 'text-stone-500';
 </header>
 
 <!-- ============ MENU MOBILE ============ -->
-<div id="mobileMenu" class="hidden fixed inset-0 bg-blue-950 z-40 flex-col justify-center items-start gap-8 px-10">
+<div id="mobileMenu" class="hidden md:hidden fixed inset-0 bg-blue-950 z-40 flex-col justify-center items-start gap-8 px-10">
   <a href="<?= $prefix ?>#definition"  class="mlink font-['Fraunces'] text-3xl text-white">Le portage</a>
   <a href="<?= $prefix ?>#avantages"   class="mlink font-['Fraunces'] text-3xl text-white">Avantages</a>
   <a href="<?= $prefix ?>#etapes"      class="mlink font-['Fraunces'] text-3xl text-white">Démarche</a>
   <a href="<?= $prefix ?>#temoignages" class="mlink font-['Fraunces'] text-3xl text-white">Témoignages</a>
   <a href="?page=contact"              class="mlink font-['Fraunces'] text-3xl <?= $currentPage === 'contact' ? 'text-amber-400' : 'text-white' ?>">Contact</a>
   <?php if (estConnecte()): ?>
-    <a href="?page=logout" class="mlink font-['Fraunces'] text-3xl text-amber-400">Déconnexion</a>
+    <a href="?page=logout" class="mlink font-['Fraunces'] text-3xl text-amber-400 flex items-center gap-3">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+        <path d="M16 17l5-5-5-5"/>
+        <path d="M21 12H9"/>
+      </svg>
+      Déconnexion
+    </a>
   <?php else: ?>
-    <a href="?page=register" class="mlink font-['Fraunces'] text-3xl text-amber-400">Connexion</a>
+    <a href="?page=register" class="mlink font-['Fraunces'] text-3xl text-amber-400 flex items-center gap-3">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+      Connexion
+    </a>
   <?php endif; ?>
 </div>

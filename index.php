@@ -22,13 +22,16 @@ $pagesAutorisees = [
     'admin/formations',
     'admin/documents',
     'admin/ressources',
-    'admin/planning',        
+    'admin/planning',
     'formateur/dashboard',
     'formateur/profil',
     'formateur/planning',
     'formateur/ressources',
     'formateur/documents',
     'document-fichier',       // — sert les fichiers de manière sécurisée
+    'mentions-legales',
+    'conditions-generales',
+    'politique-confidentialite',
 ];
 
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';

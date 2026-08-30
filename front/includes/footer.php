@@ -4,23 +4,27 @@
     <div class="flex justify-between items-center flex-wrap gap-5">
       <a href="index.php?page=home" class="flex items-center gap-2 font-['Fraunces'] font-semibold text-base text-emerald-950">
         <svg class="w-6 h-6" viewBox="0 0 26 26" fill="none">
-          <circle cx="7" cy="19" r="4" class="stroke-amber-600" stroke-width="1.6"/>
-          <circle cx="19" cy="7" r="4" class="stroke-emerald-900" stroke-width="1.6"/>
-          <path d="M10 16 C13 13 13 13 16 10" class="stroke-amber-600" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="7" cy="19" r="4" class="stroke-amber-600" stroke-width="1.6" />
+          <circle cx="19" cy="7" r="4" class="stroke-emerald-900" stroke-width="1.6" />
+          <path d="M10 16 C13 13 13 13 16 10" class="stroke-amber-600" stroke-width="1.6" stroke-linecap="round" />
         </svg>
         Real Portage
       </a>
       <div class="flex gap-7 flex-wrap">
-        <a href="index.php?page=home#definition"  class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Le portage</a>
-        <a href="index.php?page=home#avantages"   class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Avantages</a>
-        <a href="index.php?page=home#etapes"      class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Démarche</a>
-        <a href="index.php?page=home#temoignages" class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Témoignages</a>
-        <a href="index.php?page=contact"          class="text-sm text-stone-500 hover:text-emerald-950 transition-colors duration-300">Contact</a>
+        <a href="index.php?page=home#definition" class="<?= navClass('definition', $currentPage) ?>">Le portage</a>
+        <a href="index.php?page=home#avantages" class="<?= navClass('avantages', $currentPage) ?>">Avantages</a>
+        <a href="index.php?page=home#etapes" class="<?= navClass('etapes', $currentPage) ?>">Démarche</a>
+        <a href="index.php?page=home#temoignages" class="<?= navClass('temoignages', $currentPage) ?>">Témoignages</a>
+        <a href="index.php?page=contact" class="<?= navClass('contact', $currentPage) ?>">Contact</a>
       </div>
     </div>
-    <div class="mt-8 pt-6 border-t border-black/10 text-xs text-stone-500 flex justify-between flex-wrap gap-2.5">
+    <div class="mt-8 pt-6 border-t border-black/10 text-xs text-stone-500 flex justify-between flex-wrap gap-4">
       <span>© 2026 Real Portage — Société de portage salarial en Picardie.</span>
-      <span>Mentions légales · Confidentialité</span>
+      <div class="flex gap-5 flex-wrap">
+        <a href="index.php?page=mentions-legales" class="<?= navClass('mentions-legales', $currentPage) ?> text-xs">Mentions légales</a>
+        <a href="index.php?page=conditions-generales" class="<?= navClass('conditions-generales', $currentPage) ?> text-xs">CGU</a>
+        <a href="index.php?page=politique-confidentialite" class="<?= navClass('politique-confidentialite', $currentPage) ?> text-xs">Confidentialité</a>
+      </div>
     </div>
   </div>
 </footer>
@@ -62,7 +66,9 @@
         io.unobserve(e.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, {
+    threshold: 0.15
+  });
   revealEls.forEach(el => io.observe(el));
 </script>
 </body>

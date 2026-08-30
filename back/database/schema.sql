@@ -176,4 +176,13 @@ CREATE TABLE ressources_pedagogiques (
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    ip_address VARCHAR(45),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE INDEX idx_login_attempts_email ON login_attempts (email, created_at);
+
 SET FOREIGN_KEY_CHECKS = 1;

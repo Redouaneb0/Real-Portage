@@ -16,6 +16,8 @@ $typesLabels = ['bulletin_paie' => 'Bulletin de paie', 'ordonnance' => 'Ordonnan
 $typesAutorisesFormateur = ['ordonnance', 'cv', 'attestation', 'autre'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifierCsrf();
+
     $type = $_POST['type'] ?? 'autre';
     $titre = trim($_POST['titre'] ?? '');
 
@@ -53,11 +55,12 @@ require __DIR__ . '/includes/header.php';
 <div class="bg-white border border-black/10 rounded-2xl p-6">
     <h2 class="font-['Fraunces'] text-lg font-semibold text-emerald-950 mb-4">Déposer un document</h2>
     <form method="POST" enctype="multipart/form-data" action="index.php?page=formateur/documents" class="grid sm:grid-cols-3 gap-4">
-        <select name="type" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <?= champCsrf() ?>
+        <select name="type" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
             <?php foreach ($typesAutorisesFormateur as $t): ?><option value="<?= $t ?>"><?= $typesLabels[$t] ?></option><?php endforeach; ?>
         </select>
-        <input type="text" name="titre" placeholder="Titre du document" required class="bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
-        <input type="file" name="document" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="bg-stone-50 border border-black/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-600">
+        <input type="text" name="titre" placeholder="Titre du document" required class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-600">
+        <input type="file" name="document" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full min-w-0 bg-stone-50 border border-black/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-600">
         <button type="submit" class="sm:col-span-3 bg-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-amber-500 w-fit">Envoyer le document</button>
         <p class="sm:col-span-3 text-xs text-stone-400 -mt-2">Formats acceptés : PDF, JPG, PNG, DOC, DOCX — 5 Mo maximum.</p>
     </form>
@@ -70,19 +73,22 @@ require __DIR__ . '/includes/header.php';
         <div class="flex flex-col divide-y divide-black/5">
             <?php foreach ($documents as $d): ?>
                 <div class="flex items-center justify-between px-5 py-4 flex-wrap gap-3">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-lg bg-stone-100 flex items-center justify-center text-stone-400 shrink-0">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                                <path d="M14 2v6h6" />
+                            </svg>
                         </div>
-                        <div>
-                            <div class="text-sm font-medium text-emerald-950">
+                        <div class="min-w-0">
+                            <div class="text-sm font-medium text-emerald-950 truncate">
                                 <?= htmlspecialchars($d['titre']) ?>
                                 <?php if ($d['type'] === 'bulletin_paie' && $d['mois'] && $d['annee']): ?><span class="text-stone-400 font-normal">— <?= $moisNoms[(int) $d['mois']] ?> <?= $d['annee'] ?></span><?php endif; ?>
                             </div>
-                            <div class="text-xs text-stone-400"><?= $typesLabels[$d['type']] ?? $d['type'] ?> · déposé par <?= $d['depose_par'] === 'admin' ? "l'administrateur" : 'vous' ?> · <?= date('d/m/Y', strtotime($d['created_at'])) ?></div>
+                            <div class="text-xs text-stone-400 truncate"><?= $typesLabels[$d['type']] ?? $d['type'] ?> · déposé par <?= $d['depose_par'] === 'admin' ? "l'administrateur" : 'vous' ?> · <?= date('d/m/Y', strtotime($d['created_at'])) ?></div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <a href="index.php?page=document-fichier&id=<?= $d['id'] ?>&action=view" target="_blank" class="text-sm text-stone-500 hover:text-emerald-950 font-medium">Aperçu</a>
                         <a href="index.php?page=document-fichier&id=<?= $d['id'] ?>&action=download" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Télécharger</a>
                     </div>
