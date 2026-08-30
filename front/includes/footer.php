@@ -72,4 +72,5 @@
   revealEls.forEach(el => io.observe(el));
 </script>
 </body>
+
 </html>

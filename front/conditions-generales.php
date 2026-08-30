@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Conditions générales d\'utilisation — Real Portage';
-$currentPage = 'cgu';
+$currentPage = 'conditions-generales';
 require __DIR__ . '/includes/header.php';
 ?>
 
